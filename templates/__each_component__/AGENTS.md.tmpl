@@ -1,0 +1,20 @@
+# {{component.name}}
+
+The {{component.language}}{{#if component.framework}} / {{component.framework}}{{/if}} component of {{project.name}}, rooted at `{{component.path}}/`.
+
+## Commands
+
+{{#each component.commands}}- `{{this}}`
+{{/each}}{{#if component.conventions}}
+## Conventions
+
+{{#each component.conventions}}- {{this}}
+{{/each}}{{/if}}{{#if component.guards}}
+## Guards
+
+{{#each component.guards}}- `{{this.glob}}` → `{{this.doc}}`: doc-guard blocks the commit until both change
+{{/each}}{{/if}}{{#if knowledge.enabled}}
+## Knowledge
+
+- `bash .ai/hooks/knowledge-lookup.sh {{component.path}}/<file>` lists the ADRs, lessons and area notes for a file here.
+{{/if}}

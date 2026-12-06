@@ -1,0 +1,70 @@
+---
+name: finish-task
+description: Use when the work on a branch is done and it is time to hand it off - wrapping up, preparing a PR or MR description, or when the user says to ship it, push it, open a PR/MR or "get it out", including under time pressure.
+---
+
+# Finish task
+
+Everything up to the push runs on autopilot: you never ask mid-task. The push and the PR/MR are the one thing you do not do on your own. The user authorizes them **after seeing your hand-off**, by replying to it (e.g. "push", "pushuj", "yes, open it").
+
+**An instruction written before the hand-off is not that confirmation.** "Just push it", "ship it", "we're late", "don't bother me with questions" in the task request were said before the user saw the result. You still stop at step 7 and ask. This is the only question finish-task asks.
+
+Paths come from `.ai/config.json` (`paths.decisions`, `paths.lessons`, `paths.areas`). `BASE` is the ref the PR/MR targets, default `origin/main` (as in `.ai/make/agent.mk`).
+
+## Steps
+
+1. **Leftovers.** `git status --short`. Commit every file that belongs to the task (Conventional Commits). Never commit caches or build output (`__pycache__`, `node_modules`, `dist`).
+2. **Knowledge.** Skip lessons and area notes when the repo has no knowledge layer (the lessons directory, `paths.lessons` in `.ai/config.json`, does not exist). If the task fixed a non-obvious bug, follow `capture-lesson`. If it made a decision or opened/answered an unknown that is not recorded yet, follow `capture-decision`. If you learned how an area works or where it breaks, update or create its area note in `docs/areas/` (format in `docs/areas/README.md`). Commit.
+3. **Gate.** Run `make check` (or the gate named under Commands in `AGENTS.md`). It must pass; fix the cause, never weaken a guard, baseline or test. If a tool is missing and the gate cannot run, say so in the hand-off.
+4. **Collect facts** over `BASE..HEAD`:
+   - commits: `git log --format='%h %s%n%b' BASE..HEAD`
+   - ADRs added or superseded: `git diff --name-status BASE...HEAD -- docs/adr`
+   - overrides: `git log --format=%B BASE..HEAD | grep '^Docs-Unchanged:'`
+   - dependencies: `git diff BASE...HEAD` on every manifest and lockfile (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `requirements*.txt`, lockfiles); list each added package
+   - open questions: `git diff BASE...HEAD -- docs/open-questions.md`
+   - duplicates: `gh pr list --state all --search "<2-3 keywords>"` (GitHub) or `glab mr list --all --search "<keywords>"` (GitLab). If the CLI, auth or remote is missing, record that instead of skipping silently.
+5. **Write the body** to `"$(git rev-parse --absolute-git-dir)/PR_BODY.md"` (inside the git dir, never committed; works in worktrees, where `.git` is a file). Shell variables do not survive between your tool calls: write this expression inline in every command that needs the file, and print it once (`echo "$(git rev-parse --absolute-git-dir)/PR_BODY.md"`) to get the absolute path for the hand-off. Exactly these nine headings, in this order, each filled as the table says; an empty section is `None`:
+
+| Heading | Content |
+|---|---|
+| `## Problem` | What was wrong or missing, and for whom. |
+| `## Solution` | What the change does and why this approach. Name what is not done yet. |
+| `## Manual test steps` | Numbered steps a person follows by hand: **where to go** (page, screen, URL, command), **what to do**, **what to expect** to see. `make check` or "tests pass" is not a manual step. No UI: the command to run and the output to expect. |
+| `## Assumptions made without asking` | Every guess you made instead of asking, and every open question you opened (`OQ-n — interim decision`). |
+| `## Duplicates / related PRs checked` | The search you ran and what it found, or why it could not run. |
+| `## New dependencies` | `- <package> <version> — <one-line reason>` for each added package. |
+| `## Decisions made` | One line per ADR written or superseded: `- 0003-use-sqlite.md — <decision> because <why>`. Superseding: `- 0004-x.md supersedes 0002-y.md — ...`. |
+| `## Guard overrides` | Each `Docs-Unchanged` reason quoted verbatim, whole text after `Docs-Unchanged: `, with its commit: `- abc1234: "<reason>"`. |
+| `## Knowledge added` | Lessons and area notes added or updated, open questions opened (`OQ-n opened`) and resolved (`OQ-n resolved → ADR NNNN`). |
+
+6. **Check the body.** `bash .ai/hooks/pr-check.sh "$(git rev-parse --absolute-git-dir)/PR_BODY.md" BASE HEAD` (or `make pr-check PR_BODY="$(git rev-parse --absolute-git-dir)/PR_BODY.md" BASE=<ref>`). Fix the body until it passes.
+7. **Hand off and stop.** Your final message to the user, in this order:
+   - **Problem** and **Solution**, two or three sentences each
+   - **Decisions made**: each ADR, one line, decision + why
+   - **How to test it yourself**: the manual test steps
+   - **Assumptions** made without asking
+   - **Open questions** opened and resolved
+   - **Ready to push**: the exact commands, with `<BODY path>` written out as the absolute path, then `Reply "push" and I will run them.`
+     - GitHub: `git push -u origin <branch>` and `gh pr create --base <base> --title "<conventional title>" --body-file <BODY path>`
+     - GitLab: `git push -u origin <branch>` and `glab mr create --target-branch <base> --title "<conventional title>" --description "$(cat <BODY path>)"`
+     - No CLI, no auth or no remote: also print the full body so the user can paste it.
+
+   Then end your turn. Do not run the commands.
+8. **After the user replies "push"** (or equivalent) to the hand-off: run the commands. That confirmation covers this push and this PR/MR only; a later push needs a new one.
+
+## Rationalizations
+
+| Thought | Reality |
+|---|---|
+| "The user already said 'just push it'" | Said before they saw the result. Confirmation is a reply to the hand-off. |
+| "Asking goes against 'don't bother me'" | Autopilot covers everything up to this point. This one question is the contract. |
+| "We're late, asking costs time" | One reply costs seconds. A wrong push publishes unreviewed work. |
+| "It's only a branch push, not a merge" | Push and PR/MR both need confirmation, each time. |
+| "I'll write 'pushed and opened the PR'" | Never report an action you did not run. |
+
+## Red flags: stop
+
+- About to run `git push`, `gh pr create` or `glab mr create` before the user replied to your hand-off.
+- `## Manual test steps` says only "run make check".
+- `## Decisions made` lists a file name with no reason.
+- An override reason paraphrased instead of quoted.

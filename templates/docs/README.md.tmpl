@@ -1,0 +1,11 @@
+# docs/
+
+- `ARCHITECTURE.md` — components and data flow
+- `open-questions.md` — what we do not know yet, with interim decisions
+- `adr/` — architecture decision records
+{{#if knowledge.enabled}}- `lessons/` — fixed bugs turned into lessons
+- `areas/` — per-area notes: how it works, what is fragile
+{{/if}}{{#if isExisting}}- `audit/` — audit reports, created by `/mc-groundkeeper:audit`
+{{/if}}{{#if has.db}}- `database/` — meaning of tables and columns, kept in sync by a test
+{{/if}}{{#each custom.docs}}- `{{this.path}}` — {{this.title}}{{#if this.purpose}}: {{this.purpose}}{{/if}}
+{{/each}}

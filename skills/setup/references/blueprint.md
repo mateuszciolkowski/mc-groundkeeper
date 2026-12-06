@@ -1,0 +1,45 @@
+# Blueprint
+
+The schema is `<plugin-root>/generator/schema/blueprint.schema.json`, and `$GEN validate` is the authority. Examples are in `<plugin-root>/examples/`: `greenfield.blueprint.json` and `existing.blueprint.json`.
+
+## Fields
+
+| Field | From |
+|---|---|
+| `schemaVersion: 1`, `kitVersion` | kit (`0.1.0`) |
+| `mode` | `new` for greenfield, `existing` when code was there |
+| `project.name`, `.purpose`, `.owners[]` | round 1 (owners feed CODEOWNERS; at least one) |
+| `platforms[]` | `github` and/or `gitlab` |
+| `taskRunner` | `{ "kind": "make" }`, or `{ "kind": "other", "delegate": "npm run" }` to keep an existing runner |
+| `components[]` | round 2: `name`, `path` (`.` for a single root component), `language`, `framework`, `packageManager`, `tools.{test,lint,typecheck,format}` (full commands, `""` when none), optional `db.{engine,orm}`, `security`, `dependencyPatterns`, `ratchet` |
+| `components[].security.{deps,secrets,code}` | round 4: a known tool name (`deps`: pip-audit, npm-audit, pnpm-audit, govulncheck, cargo-audit, bundler-audit · `secrets`: gitleaks, trufflehog · `code`: semgrep), or any full command containing a space |
+| `components[].ratchet[]` | `{ name, command }`: a command printing `path:line[:col]: message` per finding (recipes have them). Required for an existing repo whose lint or typecheck fails today |
+| `components[].dependencyPatterns[]` | regexes for install commands (recipes), used by the dependency-scan hook |
+| `ci.package` | `minimal` · `standard` · `full` · `custom` (+ `items[]`) |
+| `ci.gitlabImage` | GitLab only. The image for the `ratchet` and `security-*` jobs; it must carry the runtimes that `make setup` needs. One stack: the recipe's CI-job image (for example `ghcr.io/astral-sh/uv:…`, `node:24-trixie`). Several stacks: propose one image that covers all of them as a plan row the user approves. Default `buildpack-deps:bookworm` has no node, uv, go or pipx. |
+| `agents.adapters[]` | `gemini`, `cursor` |
+| `agents.skills[]` | optional repo skills: `review` (multi-lens code review of local changes or a PR/MR, with the read-only `review-lens` agent in `.claude/agents/`), `address-review` (triage and fix review findings). Omit or `[]` for none |
+| `guards.coChange[]` | `{ glob, doc }` from round 5 |
+| `knowledge.enabled` | default `true` |
+| `openQuestions[]` | `{ question, why, howToFind, interim }`, rendered to `docs/open-questions.md` as OQ-1, OQ-2… |
+| `product` | `platform`, `users`, `scope[]`, `nonGoals[]`, `lookAndFeel.{tone,tokens[],typography,components[],never[]}`. **Omit the key when the user declines `PRODUCT.md`**: no PRODUCT.md and no product-guard skill are rendered |
+| `custom.makeTargets[]` | `{ name, command, description? }`: one-line command; name matches `^[a-z][a-z0-9-]*$` and is not a built-in agent target |
+| `custom.ciSteps[]` | `{ name, command }`: run in the agent-layer CI |
+| `custom.docs[]`, `custom.skills[]` | extra docs (`path`, `title`, `purpose`) and repo skills (`name`, `description`) |
+
+## User-named tools
+
+Example: the user wants the `typos` spell checker in CI and as a make target.
+
+```json
+"custom": {
+  "makeTargets": [{ "name": "spellcheck", "command": "typos .", "description": "spell check (typos)" }],
+  "ciSteps": [{ "name": "spellcheck", "command": "typos ." }]
+}
+```
+
+The plan table shows `spellcheck | typos . | your requirement | stated`. A `ciSteps` command runs on a bare runner, inside a generated CI file that is never hand-edited. It must therefore bring its own tool, for example `uvx typos .` or `npx --yes <tool>`. If it can't, the plan names the tool as a runner requirement. When a tool replaces a standard slot, such as a different linter, put its full command in `tools.lint` instead.
+
+## Validation loop
+
+Write the draft to the temp dir, then run `$GEN validate --blueprint "$D/blueprint.json"`. Exit 1 prints one line per error with its JSON path. Fix the draft and repeat until the exit code is 0. Never weaken a user's answer to get past validation. If the schema cannot express it, use `custom`, and if `custom` cannot express it either, it becomes an agent-written file listed in the plan.

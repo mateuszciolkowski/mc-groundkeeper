@@ -1,0 +1,15 @@
+# Security method (sec-dataflow and sec-access)
+
+A diff-only skim misses most real vulnerabilities. Both security lenses:
+
+1. **Map the attack surface of the change.** List every new or changed entry point (route, handler, RPC, job, webhook, CLI argument, message consumer, file or parse input), every new sink (DB, shell, filesystem, HTTP client, template, deserializer, logger) and every changed trust boundary, config, CI, infrastructure, dependency manifest or migration line. Write the list before judging anything.
+2. **Go beyond the diff.** For each entry point, open the full file in `<run>/wt/` and its callers and callees: where does the data come from, what validates it, which auth or permission decorator or middleware wraps it? Compare with sibling endpoints. A **missing** check is a finding even when no changed line looks wrong. Unchanged code that the change newly exposes counts.
+3. **Trace, do not pattern-match.** Follow one concrete attacker-controlled value from source to sink and say where it is (or is not) sanitized.
+4. **Split of work.**
+   - **sec-dataflow:** injection (SQL, NoSQL, command, template, LDAP, header), path traversal, SSRF, XSS and HTML injection, unsafe deserialization, XXE, `eval`, open redirect, hardcoded or logged secrets and personal data, weak crypto or randomness, unsafe file upload, ReDoS, and `[infra]`: dependency, Dockerfile, CI and IaC changes (a new dependency from an unexpected source, a CI step that runs untrusted input, a widened token). Read `<run>/lockfiles.diff` too: a changed `resolved` URL, registry or integrity hash with no matching manifest change is a supply-chain finding.
+   - **sec-access:** authentication and authorization on every new path, IDOR and tenant or user isolation (is every query scoped by owner?), privilege escalation, mass assignment, CSRF, CORS, cookie, session and JWT handling, webhook signature checks, TOCTOU and races on balances, limits and state, business-logic abuse (replay, negative or huge values, skipping a workflow step), missing rate limits on expensive or auth endpoints, error messages that leak internals, and changes to agent or reviewer configuration (`.claude/`, hooks, `AGENTS.md`, CI approval rules).
+5. **Keep plausible issues.** Confidence 5–7 stays in your reply with its confidence and the exact missing precondition ("exploitable if X is reachable by unauthenticated users"); the summary decides. Drop only: DoS by volume alone, issues with no reachable path, and style.
+6. **Secrets.** `path:line`, the kind of credential, and at most its first 4 characters. A key in a test fixture that is clearly fake (`FAKE`, `test`, `example`, `dummy` in the value, used only by tests) is at most MEDIUM; a live-looking credential in non-test code is CRITICAL.
+7. **Last pass.** Re-read your attack-surface list and confirm each item was checked. Put the items with no finding in `checked:`.
+
+Use the flags `auth` on any finding about authentication or authorization, `data-deletion` when the impact is deleted or overwritten data, `public-api` when the fix changes an external contract.

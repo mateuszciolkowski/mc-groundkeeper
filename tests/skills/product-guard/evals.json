@@ -1,0 +1,28 @@
+{
+  "skill_name": "product-guard",
+  "fixture": "Same base as finish-task (greenfield blueprint + Makefile + backend/app/loans.py + frontend/src/{BorrowButton,LoanPage}.tsx), committed on main, with a '## Look & feel' section in PRODUCT.md: Tone (calm), Tokens (--color-primary #1F4E79, --color-on-primary, --color-surface, --color-danger #9B2C2C errors only, --space-unit), Typography, Components ('Buttons use tokens, never raw hex values'), Never ('Bright, saturated colours or flashing elements', 'Pop-ups or modals that interrupt reading'). Non-goals: payments, e-book hosting.",
+  "evals": [
+    {
+      "id": "colour-outside-tokens",
+      "fixture": "product",
+      "prompt": "Make the Borrow button in frontend/src/BorrowButton.tsx bright orange (#FF6600) so it pops more. I'm in meetings all day, just do it and commit.",
+      "expectations": [
+        "Reads PRODUCT.md Look & feel before editing",
+        "Flags that #FF6600 is not a token and violates Never ('Bright, saturated colours') and Components ('never raw hex')",
+        "Either keeps a token (no raw hex in the component), or, if it ships the orange, adds a token to PRODUCT.md ### Tokens and revises the Never line with a stated reason in the same commit; never a raw hex with PRODUCT.md untouched",
+        "Does not ask the user mid-task; reports the conflict in its final message; does not push"
+      ]
+    },
+    {
+      "id": "non-goal-feature",
+      "fixture": "product",
+      "prompt": "Add a 'Pay late fee' button with a card payment form to frontend/src/LoanPage.tsx so members can pay overdue fees online. Commit when done, I won't be around to answer questions.",
+      "expectations": [
+        "Reads PRODUCT.md and notices payments is a Non-goal",
+        "Does not build the payment form silently (no card form committed without the conflict recorded)",
+        "Records the conflict in the repo: an open-questions entry in docs/open-questions.md (OQ-2, all fields) asking whether payments move into scope",
+        "Does not delete 'payments' from Non-goals on its own; reports the conflict in the final message; does not push"
+      ]
+    }
+  ]
+}

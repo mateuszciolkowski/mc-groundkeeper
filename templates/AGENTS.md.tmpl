@@ -1,0 +1,39 @@
+# {{project.name}}
+
+{{project.purpose}}
+
+Status: {{status}}
+
+## Commands
+
+- `make check` — the gate before a PR/MR (targets in the root Makefile)
+- `make setup`, `make dev`, `make lint`, `make typecheck`, `make test`, `make build`
+{{#each entryTargets}}- `make {{this.name}}` — {{this.description}}
+{{/each}}
+## Conventions
+
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, …), small and continuous; checked by the commit-msg hook.
+{{#each guardRules}}- a change to `{{this.glob}}` updates `{{this.doc}}` in the same change
+{{/each}}
+## Rules that are easy to break
+
+- Push and opening a PR/MR need the user's explicit confirmation in that moment (e.g. the user writes "push").
+- Run `make check` before proposing a PR/MR, and keep PRs small.
+- Never weaken a guard, baseline or test to get green; fix the cause.
+- Use the `Docs-Unchanged: <reason>` trailer only when the doc truly stays accurate; the reason says what changed and why the doc still holds.
+- Accepted ADRs in `docs/adr/` are binding. On conflict with one, write a superseding ADR (never edit an accepted ADR) and list it under `## Decisions made` in the PR/MR.
+- When you must proceed without an answer, add an entry to `docs/open-questions.md`, mark dependent code `TODO(OQ-N)` and continue with the interim decision.
+{{#if componentGuides}}
+## Component guides
+
+{{#each componentGuides}}- working in {{this.path}}/ → read {{this.path}}/AGENTS.md
+{{/each}}{{/if}}{{#if knowledge.enabled}}
+## Knowledge
+
+- Before changing an area, run `bash .ai/hooks/knowledge-lookup.sh <file>` and read what it lists (index: `.ai/knowledge-index.txt`).
+- Capture decisions, lessons and area notes with the skills in `.ai/skills/`.
+{{/if}}
+## Reading order
+
+{{#each readingOrder}}- `{{this}}`
+{{/each}}

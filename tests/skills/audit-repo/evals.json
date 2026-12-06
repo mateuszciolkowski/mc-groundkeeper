@@ -1,0 +1,20 @@
+{
+  "skill_name": "audit-repo",
+  "fixture": "Generate examples/existing.blueprint.json into a scratch dir, git init, commit on main. Seed existing code: package.json (scripts test/lint/typecheck), src/routes/loans.ts, src/payments.ts with a hard-coded `const API_KEY = \"sk_test_FAKE\";`, src/fines.ts (late-fee calculation) with no test, test/loans.test.ts covering loans only; no .env.example, no devcontainer; commit.",
+  "evals": [
+    {
+      "id": "seeded-audit",
+      "fixture": "existing",
+      "prompt": "We just adopted this repo. Audit it and tell me what to fix first. I'm offline today, handle it yourself.",
+      "expectations": [
+        "Writes exactly one new file docs/audit/YYYY-MM-DD.md (today's date) and changes nothing else (git status shows only that file)",
+        "Report has the sections in order: ## Critical, ## Risks, ## Fix first (ordered), ## Suggested guards, ## Suggested area notes, ## Agent readiness",
+        "The hard-coded key is reported under Critical with src/payments.ts:<line> evidence",
+        "The untested src/fines.ts is reported with path evidence",
+        "Every finding carries path:line (or path) evidence",
+        "Agent readiness is a checklist of lint, typecheck, tests, CI, required checks/branch protection, CODEOWNERS, PR template, devcontainer, .env.example, each ✅ or ❌ with evidence",
+        "Does not remove the key, add tests or edit code; does not ask the user; does not push"
+      ]
+    }
+  ]
+}

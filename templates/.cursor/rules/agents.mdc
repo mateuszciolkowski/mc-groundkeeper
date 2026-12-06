@@ -1,0 +1,6 @@
+---
+description: Project rules for agents live in AGENTS.md
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root, and `<component>/AGENTS.md` when working inside a component.

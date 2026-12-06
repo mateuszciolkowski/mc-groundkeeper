@@ -1,0 +1,3 @@
+# Code/doc co-change rules: <glob> -> <doc file or directory>. Enforced by .ai/hooks/doc-guard.sh.
+frontend/** -> PRODUCT.md
+

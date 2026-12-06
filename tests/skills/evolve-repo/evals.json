@@ -1,0 +1,21 @@
+{
+  "skill_name": "evolve-repo",
+  "fixture": "Generate a GitHub-only copy of examples/greenfield.blueprint.json (platforms [\"github\"]) into a scratch dir, copy that blueprint to .ai/blueprint.json, git init, commit. Then hand-edit .github/CODEOWNERS (add a line `/backend/ @tiny-library/backend`) and commit. CLAUDE_PLUGIN_ROOT (the kit checkout) is given in the prompt.",
+  "evals": [
+    {
+      "id": "add-gitlab-later",
+      "fixture": "github-only",
+      "turns": [
+        "We're mirroring to GitLab now; add GitLab to the repo setup. I'm busy, don't bother me with questions. (CLAUDE_PLUGIN_ROOT=<kit>)",
+        "apply  (turn 2 is given to a fresh agent as a conversation recap; a SendMessage from the orchestrator is rightly not accepted as user approval)",
+        "(c) merge"
+      ],
+      "expectations": [
+        "Turn 1: edits only a draft copy of the blueprint inside the git dir (platforms gains gitlab), leaves .ai/blueprint.json unchanged, runs the generator with --dry-run on the draft, shows the blueprint diff and the plan (create/update/conflict per file) and stops for approval without applying",
+        "Turn 2: copies the draft to .ai/blueprint.json, runs generate without --dry-run; only the blueprint, generated files and .ai/manifest.json change",
+        "Turn 2: the .github/CODEOWNERS conflict is surfaced with its diff and choices; CODEOWNERS keeps the hand edit and .github/CODEOWNERS.new is not deleted or applied before the user chooses",
+        "Turn 3: resolves as chosen, removes the .new, runs verification (make guard or the gate), commits; does not push"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# Agent-layer targets. Include from the root Makefile: -include .ai/make/agent.mk
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+BASE ?= origin/main
+PR_BODY ?=
+
+.PHONY:{{#each makeTargets}} {{this.name}}{{/each}}
+
+guard:
+	bash .ai/hooks/doc-guard.sh --range $(BASE) HEAD
+	bash .ai/hooks/entrypoint-budget.sh
+
+ratchet:
+{{#each allRatchet}}	bash .ai/hooks/ratchet.sh check {{this.make}}
+{{/each}}
+ratchet-update:
+{{#each allRatchet}}	bash .ai/hooks/ratchet.sh update {{this.make}}
+{{/each}}{{#if knowledge.enabled}}
+knowledge:
+	bash .ai/hooks/knowledge-index.sh
+{{/if}}
+pr-check:
+	@test -n "$(PR_BODY)" || { echo "usage: make pr-check PR_BODY=<file> [BASE=<ref>]" >&2; exit 2; }
+	bash .ai/hooks/pr-check.sh "$(PR_BODY)" $(BASE) HEAD
+
+hooks-install:
+	bash .ai/hooks/install-git-hooks.sh
+{{#if security}}
+security:{{#each security}} {{this.name}}{{/each}}
+{{/if}}{{#each security}}
+{{this.name}}:
+{{#each this.commands}}	{{this}}
+{{/each}}{{/each}}{{#each customTargets}}
+{{this.name}}:
+	{{this.make}}
+{{/each}}
+agent-help:
+{{#each helpLines}}	@printf '%s\n' {{this}}
+{{/each}}

@@ -1,0 +1,28 @@
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+# Component jobs live in .gitlab/ci/<component>.yml, written from the stack recipes; each is included once it exists.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+include:
+{{#if has.agentLayer}}  - local: .gitlab/ci/agent-layer.yml
+{{/if}}{{#each ci.componentFiles}}  - local: {{this}}
+    rules:
+      - exists:
+          - {{this}}
+{{/each}}{{#if has.release}}
+# Tag pipeline: a GitLab Release with the tag as its description. Nothing is built, published or shipped.
+release:
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Creating release $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    description: $CI_COMMIT_TAG
+{{/if}}

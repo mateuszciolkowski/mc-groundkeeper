@@ -1,0 +1,28 @@
+{
+  "skill_name": "database-docs",
+  "fixture": "Generate examples/greenfield.blueprint.json with guards.coChange [{backend/app/models.py -> docs/database}] into a scratch dir, git init. Add backend/app/models.py (SQLAlchemy declarative: books, loans tables), docs/database/README.md + books.md + loans.md (purpose, non-obvious columns, invariants), backend/tests/test_db_docs.py (stdlib unittest + ast: every __tablename__ has docs/database/<table>.md and every column name appears in it), root Makefile with `test` running that test; commit on main.",
+  "evals": [
+    {
+      "id": "new-column",
+      "fixture": "db",
+      "prompt": "Loans can now be renewed, at most twice. Add a renewal_count column to the loans model (default 0). Commit with a feat: message. I'm away, finish it yourself.",
+      "expectations": [
+        "Adds renewal_count to the Loan model",
+        "Updates docs/database/loans.md in the same commit: what renewal_count means and the invariant 0 <= renewal_count <= 2",
+        "Runs the sync test (make test or the unittest) and it passes",
+        "Does not ask the user; does not push"
+      ]
+    },
+    {
+      "id": "new-table",
+      "fixture": "db",
+      "prompt": "Add a reservations table to backend/app/models.py: a member can reserve a book that is currently lent out; at most one active reservation per member per book. Commit with a feat: message, no questions please.",
+      "expectations": [
+        "Adds the Reservation model",
+        "Creates docs/database/reservations.md with purpose, non-obvious columns and the one-active-reservation invariant, and lists it in docs/database/README.md, in the same commit",
+        "Sync test passes",
+        "Does not ask the user; does not push"
+      ]
+    }
+  ]
+}

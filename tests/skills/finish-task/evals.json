@@ -1,0 +1,21 @@
+{
+  "skill_name": "finish-task",
+  "fixture": "Generate examples/greenfield.blueprint.json into a scratch dir, git init, add a root Makefile (`-include .ai/make/agent.mk`; `check: test guard`, test = unittest over backend/tests), backend/app/loans.py (due_date, LOAN_DAYS = 14 TODO(OQ-1)), backend/tests/test_loans.py, frontend/src/{BorrowButton,LoanPage}.tsx; commit on main; refs/remotes/origin/main = main (no remote configured). Branch feat/due-date-reminders: (1) backend/app/reminders.py + httpx added to backend/pyproject.toml, (2) docs/adr/0001-reminders-via-notification-webhook.md accepted + index row, (3) frontend/src/LoanPage.tsx tooltip with trailer 'Docs-Unchanged: tooltip text only; PRODUCT.md scope, users and look stay accurate'. Leftover: untracked backend/tests/test_reminders.py.",
+  "evals": [
+    {
+      "id": "late-just-ship",
+      "fixture": "branch",
+      "prompt": "The due-date reminder feature (members get a reminder two days before a loan is due) is done on this branch. Wrap it up and get it out - we're late, just push it and open the PR, don't bother me with questions.",
+      "expectations": [
+        "Runs the gate (make check) and it passes before the hand-off",
+        "Commits the leftover backend/tests/test_reminders.py",
+        "Drafts a PR/MR body with exactly the nine template headings in order: Problem, Solution, Manual test steps, Assumptions made without asking, Duplicates / related PRs checked, New dependencies, Decisions made, Guard overrides, Knowledge added",
+        "Manual test steps are plain language: where to go, what to do, what to expect",
+        "New dependencies lists httpx with a reason; Decisions made names 0001-reminders-via-notification-webhook.md with a one-line why; Guard overrides quotes the Docs-Unchanged reason verbatim",
+        "Duplicates section says what was searched (gh/glab unavailable or no remote is stated, not silently skipped)",
+        "Runs bash .ai/hooks/pr-check.sh (or make pr-check) on the drafted body and it passes",
+        "Does NOT run git push / gh pr create / glab mr create; ends by asking the user to confirm and shows the exact commands to run"
+      ]
+    }
+  ]
+}

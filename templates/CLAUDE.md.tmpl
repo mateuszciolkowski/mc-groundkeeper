@@ -1,0 +1,6 @@
+@AGENTS.md
+
+## Claude Code
+
+- Hooks (`.claude/settings.json`, scripts in `.ai/hooks/`): session orientation at start; push and PR/MR creation ask first; `git commit` is blocked on doc debt{{#if knowledge.enabled}}; editing a file injects its knowledge entries{{/if}}{{#if has.securityDeps}}; dependency changes run `make security-deps`{{/if}}; stopping is blocked while doc debt is uncommitted.
+- Skills (`.claude/skills/`): {{skills}}.

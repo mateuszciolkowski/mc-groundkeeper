@@ -1,0 +1,100 @@
+import { readFileSync } from "node:fs";
+import { validate } from "./schema.mjs";
+
+const schema = JSON.parse(readFileSync(new URL("../schema/blueprint.schema.json", import.meta.url), "utf8"));
+
+const MINIMAL = ["lint", "typecheck", "test", "build"];
+const STANDARD = [...MINIMAL, "security-deps", "security-secrets", "security-code", "guard", "ratchet", "commit-format", "pr-check"];
+const FULL = [...STANDARD, "deps-bot", "release", "container-image"];
+
+export const CI_ITEMS = FULL;
+
+// security.<kind> = a known tool name (mapped to an invocation that exits non-zero on findings,
+// per each tool's docs) or a full command containing a space (used verbatim).
+const UV_PIP_AUDIT = 'f="$(mktemp)" && uv export --frozen --format requirements-txt --no-hashes --no-emit-project -o "$f" >/dev/null && uvx pip-audit --no-deps --disable-pip -r "$f"; rc=$?; rm -f "$f"; exit $rc';
+export const SECURITY_TOOLS = {
+  secrets: { gitleaks: () => "gitleaks git --redact .", trufflehog: () => "trufflehog git file://. --fail" },
+  code: { semgrep: () => "semgrep scan --config p/default --error" },
+  deps: {
+    "pip-audit": (c) => (c.packageManager === "uv" ? UV_PIP_AUDIT : "pip-audit -r requirements.txt"),
+    "npm-audit": () => "npm audit",
+    "pnpm-audit": () => "pnpm audit",
+    govulncheck: () => "govulncheck ./...",
+    "cargo-audit": () => "cargo audit",
+    "bundler-audit": () => "bundle-audit check --update",
+  },
+};
+
+// securityCommand(kind, component): shell command or null when the kind is unset.
+export function securityCommand(kind, c) {
+  const v = c.security && c.security[kind];
+  if (!v) return null;
+  if (/\s/.test(v)) return v;
+  const f = SECURITY_TOOLS[kind][v];
+  if (!f) throw new BlueprintError([`components: unknown ${kind} tool "${v}"`]);
+  return f(c);
+}
+
+export const AGENT_TARGETS = ["guard", "ratchet", "ratchet-update", "knowledge", "pr-check", "hooks-install", "security", "security-deps", "security-secrets", "security-code", "agent-help"];
+
+function semanticErrors(bp) {
+  const errors = [];
+  bp.components.forEach((c, i) => {
+    for (const kind of Object.keys(SECURITY_TOOLS)) {
+      const v = c.security && c.security[kind];
+      if (v && !/\s/.test(v) && !SECURITY_TOOLS[kind][v]) {
+        errors.push(`components[${i}].security.${kind}: unknown tool "${v}"; use one of ${Object.keys(SECURITY_TOOLS[kind]).join(", ")} or a full command`);
+      }
+    }
+  });
+  const seen = new Set();
+  ((bp.custom && bp.custom.makeTargets) || []).forEach((t, i) => {
+    const at = `custom.makeTargets[${i}]`;
+    if (!/^[a-z][a-z0-9-]*$/.test(t.name)) errors.push(`${at}.name: must match ^[a-z][a-z0-9-]*$`);
+    else if (AGENT_TARGETS.includes(t.name)) errors.push(`${at}.name: "${t.name}" is a built-in agent.mk target`);
+    else if (seen.has(t.name)) errors.push(`${at}.name: duplicate "${t.name}"`);
+    seen.add(t.name);
+    if (/[\r\n]/.test(t.command)) errors.push(`${at}.command: must be one line`);
+    if (t.description && /[\r\n]/.test(t.description)) errors.push(`${at}.description: must be one line`);
+  });
+  return errors;
+}
+
+export class BlueprintError extends Error {
+  constructor(errors) {
+    super(`Invalid blueprint:\n  ${errors.join("\n  ")}`);
+    this.name = "BlueprintError";
+    this.errors = errors;
+  }
+}
+
+export function resolveCiItems(ci) {
+  if (ci.package === "custom") return ci.items;
+  return { minimal: MINIMAL, standard: STANDARD, full: FULL }[ci.package].slice();
+}
+
+export function loadBlueprint(path) {
+  let bp;
+  try {
+    bp = JSON.parse(readFileSync(path, "utf8"));
+  } catch (e) {
+    throw new BlueprintError([`(root): cannot read JSON from ${path}: ${e.message}`]);
+  }
+  const errors = validate(schema, bp);
+  if (!errors.length) {
+    if (bp.ci.package === "custom" && !bp.ci.items) errors.push("ci.items: is required when ci.package is custom");
+    if (bp.ci.package !== "custom" && bp.ci.items) errors.push(`ci.items: only used when ci.package is custom (package "${bp.ci.package}" ignores it); to add an item, switch to custom with the full item list, or raise the package`);
+    if (bp.taskRunner.kind === "other" && !bp.taskRunner.delegate) errors.push("taskRunner.delegate: is required when taskRunner.kind is other");
+    if (bp.taskRunner.kind === "make" && bp.taskRunner.delegate) errors.push("taskRunner.delegate: only allowed when taskRunner.kind is other");
+    errors.push(...semanticErrors(bp));
+  } else if (bp && bp.ci && bp.ci.package === "custom" && !bp.ci.items) {
+    errors.push("ci.items: is required when ci.package is custom");
+  }
+  if (errors.length) throw new BlueprintError(errors);
+  bp.knowledge = { enabled: true, ...bp.knowledge };
+  bp.agents = { adapters: [], skills: [], ...bp.agents };
+  bp.guards = { coChange: [], ...bp.guards };
+  bp.openQuestions = bp.openQuestions || [];
+  bp.custom = { makeTargets: [], ciSteps: [], docs: [], skills: [], ...bp.custom };
+  return bp;
+}

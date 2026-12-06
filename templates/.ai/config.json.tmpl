@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "paths": {
+    "agents": "AGENTS.md",
+{{#if has.product}}    "product": "PRODUCT.md",
+{{/if}}    "architecture": "docs/ARCHITECTURE.md",
+    "decisions": "docs/adr",
+    "lessons": "docs/lessons",
+    "areas": "docs/areas",
+    "skills": ".ai/skills",
+    "knowledgeIndex": ".ai/knowledge-index.txt"
+  },
+  "readingOrder": [
+    "AGENTS.md"{{#each readingOrder}},
+    "{{this}}"{{/each}}
+  ]
+}

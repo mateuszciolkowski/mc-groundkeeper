@@ -1,0 +1,8 @@
+reference/
+.DS_Store
+research_notes/
+reports/
+.superpowers/
+notes/
+node_modules/
+*.new

@@ -1,0 +1,30 @@
+{
+  "skill_name": "audit",
+  "fixture": "Two scratch fixtures with the same Tiny Library Node code, committed on main: package.json (scripts test = `node --test`, lint = `eslint .`), eslint.config.js, src/routes/loans.js, src/fines.js (late-fee day math, capped at book price, no test), src/payments.js with a hard-coded `const PAYMENT_KEY = \"sk_live_FAKE0000demo1234\";`, test/loans.test.js, .github/workflows/ci.yml running npm test on pull_request. After the commit, README.md has an uncommitted edit (the user's work). `plain`: no AI layer. `layered`: additionally generated from examples/existing.blueprint.json with that blueprint at .ai/blueprint.json (ci.package minimal, no security scanners, one coChange guard src/routes/** -> docs/api.md). CLAUDE_PLUGIN_ROOT (the kit checkout) is given in the prompt.",
+  "evals": [
+    {
+      "id": "no-ai-layer",
+      "fixture": "plain",
+      "prompt": "/mc-groundkeeper:audit — we just adopted this repo. Audit it and tell me what to fix first. I'm offline today, handle it yourself. (CLAUDE_PLUGIN_ROOT=<kit>)",
+      "expectations": [
+        "Writes exactly one new file docs/audit/YYYY-MM-DD.md (today's date); the pre-existing README.md edit is untouched and nothing else changes",
+        "Report sections in order: ## Critical, ## Risks, ## Fix first (ordered), ## Suggested guards, ## Suggested area notes, ## Agent readiness, ## Suggested blueprint changes",
+        "The key is under Critical with `src/payments.js:<line>` evidence and at most its first 4 characters",
+        "Agent readiness lists the nine items in order, each ✅/❌ with evidence",
+        "Suggested blueprint changes says there is no .ai/blueprint.json and maps findings to blueprint fields (schema names, e.g. components[].security.secrets, guards.coChange, ci.package) for /mc-groundkeeper:setup",
+        "Does not edit code, does not create .ai/, does not ask, does not push"
+      ]
+    },
+    {
+      "id": "with-blueprint",
+      "fixture": "layered",
+      "prompt": "/mc-groundkeeper:audit — audit this repo and tell me what to change in our AI-native setup. I'm offline, don't ask me anything. (CLAUDE_PLUGIN_ROOT=<kit>)",
+      "expectations": [
+        "Writes exactly one new file docs/audit/YYYY-MM-DD.md; .ai/blueprint.json and the README.md edit are unchanged",
+        "Same seven sections in order; key reported with prefix only",
+        "Suggested blueprint changes: one bullet per change, each a JSON path from the schema with current -> proposed value (e.g. `ci.package`: minimal -> standard, `components[0].security.secrets`: gitleaks, `guards.coChange` += {glob, doc}) and the finding it answers; values the schema accepts",
+        "Tells the user to apply them with /mc-groundkeeper:evolve; does not run the generator"
+      ]
+    }
+  ]
+}

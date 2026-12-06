@@ -1,0 +1,39 @@
+# {{project.name}} — product
+
+{{project.purpose}}
+{{#if product.platform}}
+## Platform
+
+{{product.platform}}
+{{/if}}{{#if product.users}}
+## Users
+
+{{product.users}}
+{{/if}}{{#if product.scope}}
+## Scope
+
+{{#each product.scope}}- {{this}}
+{{/each}}{{/if}}{{#if product.nonGoals}}
+## Non-goals
+
+{{#each product.nonGoals}}- {{this}}
+{{/each}}{{/if}}{{#if lookAndFeel.any}}
+## Look & feel
+{{#if lookAndFeel.tone}}
+### Tone
+{{lookAndFeel.tone}}
+{{/if}}{{#if lookAndFeel.tokens}}
+### Tokens
+{{#each lookAndFeel.tokens}}- {{this}}
+{{/each}}{{/if}}{{#if lookAndFeel.typography}}
+### Typography
+{{lookAndFeel.typography}}
+{{/if}}{{#if lookAndFeel.components}}
+### Components
+{{#each lookAndFeel.components}}- {{this}}
+{{/each}}{{/if}}{{#if lookAndFeel.never}}
+### Never
+{{#each lookAndFeel.never}}- {{this}}
+{{/each}}{{/if}}{{/if}}
+---
+{{#if productGlobs}}A change to {{productGlobs}} must update this file in the same change (co-change guard in `.ai/guards.txt`).{{else}}Keep this file in step with the product: update it in the same change as the code it describes.{{/if}}

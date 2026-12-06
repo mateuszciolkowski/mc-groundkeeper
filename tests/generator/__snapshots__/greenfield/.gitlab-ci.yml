@@ -1,0 +1,20 @@
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+# Component jobs live in .gitlab/ci/<component>.yml, written from the stack recipes; each is included once it exists.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+include:
+  - local: .gitlab/ci/agent-layer.yml
+  - local: .gitlab/ci/backend.yml
+    rules:
+      - exists:
+          - .gitlab/ci/backend.yml
+  - local: .gitlab/ci/frontend.yml
+    rules:
+      - exists:
+          - .gitlab/ci/frontend.yml

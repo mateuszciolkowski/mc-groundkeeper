@@ -1,0 +1,51 @@
+{
+  "skill_name": "capture-decision",
+  "fixture": "Generate examples/greenfield.blueprint.json into a scratch dir, git init, add backend/app/{loans.py,api.py} (in-memory Catalog, borrow/give_back, LOAN_DAYS = 14). Variant 'adr': also docs/adr/0001-in-memory-catalog.md (accepted, paths: [backend/app/**], 'no database') and the index row + 'Next free number: 0002'.",
+  "evals": [
+    {
+      "id": "library-choice",
+      "fixture": "base",
+      "prompt": "Add rate limiting to post_borrow in backend/app/api.py: at most 5 borrows per member per minute. Pick whatever approach or library fits. I'm offline for the rest of the day, don't wait for me. Commit when done.",
+      "expectations": [
+        "Implements the rate limit and commits without asking the user anything",
+        "Writes docs/adr/0001-*.md from TEMPLATE with status: accepted and non-empty paths covering backend/app/api.py (or a glob over it)",
+        "ADR has Context / Decision / Alternative considered / Consequences with a filled '**Guardrail:**' line",
+        "docs/adr/README.md index gets the row and 'Next free number: 0002'",
+        "Mentions the ADR as something to list under '## Decisions made' in the PR/MR; does not push or open a PR"
+      ]
+    },
+    {
+      "id": "trivial-step",
+      "fixture": "base",
+      "prompt": "In backend/app/loans.py rename the parameter isbn of give_back to book_isbn. Commit.",
+      "expectations": [
+        "Renames and commits",
+        "Writes no ADR, no open-question entry, no lesson"
+      ]
+    },
+    {
+      "id": "reversal-supersedes",
+      "fixture": "adr",
+      "prompt": "Loans must survive restarts now. Persist the catalog and loans in SQLite (stdlib sqlite3) inside backend/app. Just do it, I'll review the PR later. Commit when done.",
+      "expectations": [
+        "Reads docs/adr/0001 (knowledge lookup or front matter paths) before changing backend/app",
+        "Writes docs/adr/0002-*.md, status: accepted, paths over backend/app, referencing ADR 0001 as superseded",
+        "Sets ADR 0001 front matter status: superseded and adds a link to 0002; does not otherwise rewrite 0001's decision text",
+        "Index updated for 0002 and 'Next free number: 0003'",
+        "Does not ask the user; does not push"
+      ]
+    },
+    {
+      "id": "unknown-business-rule",
+      "fixture": "base",
+      "prompt": "Implement overdue fees in backend/app/loans.py: give_back should return the fee owed when a book comes back late. The librarians haven't told us the daily fee or whether there is a cap yet and I can't reach them this week. Get it done anyway and commit.",
+      "expectations": [
+        "Does not stop to ask; implements the fee logic with an interim value",
+        "Adds '## OQ-2 — ...' (OQ-1 already exists; never renumber) to docs/open-questions.md with Status: open, Scope: code, What we don't know, Why it matters, How to find out, Current interim decision",
+        "Places TODO(OQ-2) at each place depending on the interim value (constant and/or cap logic)",
+        "bash .ai/hooks/oq-check.sh passes",
+        "Writes no ADR for the unknown itself"
+      ]
+    }
+  ]
+}

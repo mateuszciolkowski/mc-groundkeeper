@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "kitVersion": "0.1.0",
+  "mode": "new",
+  "project": { "name": "tiny-library", "purpose": "A small book lending app: members borrow and return books from a shared catalog.", "owners": ["@tiny-library/maintainers"] },
+  "platforms": ["github", "gitlab"],
+  "taskRunner": { "kind": "make" },
+  "components": [
+    {
+      "name": "backend", "path": "backend", "language": "python", "framework": "fastapi", "packageManager": "uv",
+      "db": { "engine": "postgres", "orm": "sqlalchemy" },
+      "tools": { "test": "uv run pytest", "lint": "uv run ruff check .", "typecheck": "uv run mypy .", "format": "uv run ruff format ." },
+      "security": { "deps": "pip-audit", "secrets": "gitleaks", "code": "semgrep" },
+      "dependencyPatterns": ["^uv (add|remove)", "^pip install"]
+    },
+    {
+      "name": "frontend", "path": "frontend", "language": "typescript", "framework": "react", "packageManager": "pnpm",
+      "tools": { "test": "pnpm test", "lint": "pnpm lint", "typecheck": "pnpm tsc --noEmit", "format": "pnpm prettier --write ." },
+      "dependencyPatterns": ["^pnpm (add|remove|install)"]
+    }
+  ],
+  "ci": { "package": "standard" },
+  "agents": { "adapters": ["gemini"], "skills": ["review", "address-review"] },
+  "guards": { "coChange": [] },
+  "knowledge": { "enabled": true },
+  "openQuestions": [
+    {
+      "question": "How long may a member keep a borrowed book?",
+      "why": "Due dates, overdue reminders and the return flow all depend on the loan period.",
+      "howToFind": "Ask the librarians which loan period they use today.",
+      "interim": "A fixed 14-day loan period, kept in one constant."
+    }
+  ],
+  "product": {
+    "platform": "web", "users": "library members and librarians",
+    "scope": ["browse catalog", "borrow a book", "return a book"],
+    "nonGoals": ["payments", "e-book hosting"]
+  }
+}

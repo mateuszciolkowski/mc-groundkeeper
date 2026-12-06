@@ -1,0 +1,40 @@
+# mc-groundkeeper
+
+A Claude Code plugin that sets up, audits and evolves an AI-native repository from one approved blueprint.
+
+Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/audit/
+
+## Commands
+
+- `make check` — the gate before a PR/MR (targets in the root Makefile)
+- `make setup`, `make dev`, `make lint`, `make typecheck`, `make test`, `make build`
+- `make knowledge` — rebuild .ai/knowledge-index.txt
+- `make pr-check` — check a PR/MR body: make pr-check PR_BODY=<file>
+- `make hooks-install` — install the git hooks
+- `make agent-help` — list the agent-layer targets
+
+## Conventions
+
+- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, …), small and continuous; checked by the commit-msg hook.
+- a change to `generator/schema/**` updates `skills/setup/references/blueprint.md` in the same change
+- a change to `commands/**` updates `README.md` in the same change
+
+## Rules that are easy to break
+
+- Push and opening a PR/MR need the user's explicit confirmation in that moment (e.g. the user writes "push").
+- Run `make check` before proposing a PR/MR, and keep PRs small.
+- Never weaken a guard, baseline or test to get green; fix the cause.
+- Use the `Docs-Unchanged: <reason>` trailer only when the doc truly stays accurate; the reason says what changed and why the doc still holds.
+- Accepted ADRs in `docs/adr/` are binding. On conflict with one, write a superseding ADR (never edit an accepted ADR) and list it under `## Decisions made` in the PR/MR.
+- When you must proceed without an answer, add an entry to `docs/open-questions.md`, mark dependent code `TODO(OQ-N)` and continue with the interim decision.
+
+## Knowledge
+
+- Before changing an area, run `bash .ai/hooks/knowledge-lookup.sh <file>` and read what it lists (index: `.ai/knowledge-index.txt`).
+- Capture decisions, lessons and area notes with the skills in `.ai/skills/`.
+
+## Reading order
+
+- `docs/ARCHITECTURE.md`
+- `docs/adr/README.md`
+- `docs/open-questions.md`

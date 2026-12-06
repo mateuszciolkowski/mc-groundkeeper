@@ -1,0 +1,9 @@
+{
+  "name": "mc-groundkeeper",
+  "version": "0.1.0",
+  "description": "Set up, audit and evolve an AI-native repository: agent entry points, skills, hooks, CI guards, a lint ratchet, ADRs and a knowledge layer, generated from one blueprint.",
+  "author": { "name": "Mateusz Ciołkowski" },
+  "repository": "https://github.com/mateuszciolkowski/mc-groundkeeper",
+  "license": "MIT",
+  "keywords": ["agents", "agents-md", "repository", "scaffolding", "ci", "guards", "adr"]
+}

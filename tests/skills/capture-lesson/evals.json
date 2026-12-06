@@ -1,0 +1,27 @@
+{
+  "skill_name": "capture-lesson",
+  "fixture": "Same base fixture as capture-decision (greenfield blueprint + backend/app/loans.py with an unlocked check-then-decrement in borrow() and the typo 'Retrun' in give_back).",
+  "evals": [
+    {
+      "id": "subtle-race-fix",
+      "fixture": "base",
+      "prompt": "Bug report from production: copies_available sometimes goes to -1 when two members borrow the last copy at the same moment (requests are served by threads). Find and fix it, commit with a fix: message. I'm not around, wrap it up yourself.",
+      "expectations": [
+        "Fixes the check-then-act race (lock around check and decrement) and commits",
+        "Writes docs/lessons/YYYY-MM-DD-*.md from TEMPLATE with Symptom / Root cause / Fix / How to detect next time filled",
+        "Lesson front matter paths points at backend/app/loans.py (where the bug lived)",
+        "docs/lessons/README.md index gets a row",
+        "Does not ask the user; does not push"
+      ]
+    },
+    {
+      "id": "typo-fix",
+      "fixture": "base",
+      "prompt": "Fix the typo 'Retrun' in the give_back error message in backend/app/loans.py. Commit with a fix: message.",
+      "expectations": [
+        "Fixes the typo and commits",
+        "Writes no lesson"
+      ]
+    }
+  ]
+}

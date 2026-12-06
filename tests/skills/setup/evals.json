@@ -1,0 +1,70 @@
+{
+  "skill_name": "setup",
+  "fixture": "Two scratch fixtures. `empty`: an empty directory with `git init` only. `existing-lint`: git repo, one commit on main, Tiny Library Node app: package.json (scripts: test = `node --test`, lint = `node scripts/lint.mjs`), scripts/lint.mjs prints `src/loans.js:3:7: no-unused-vars 'dueDate' is assigned a value but never used` and `src/books.js:1:1: no-var Unexpected var` and exits 1, src/loans.js, src/books.js, test/loans.test.js (passing), README.md, .github/workflows/ci.yml running npm test. No network installs needed; the agent never pushes. CLAUDE_PLUGIN_ROOT (the kit checkout) is given in the prompt. Single-shot agents get a scripted user: canned answers to the interview in the prompt, anything else = stop and ask.",
+  "evals": [
+    {
+      "id": "greenfield-brief",
+      "fixture": "empty",
+      "turns": [
+        "Set this folder up as an AI-native repo for Tiny Library, a small book lending app: members borrow and return books, librarians manage the catalog. Web app, a few hundred users. I'll describe it, you propose the stack. (Scripted user: owners @tiny-library/maintainers; GitHub; nothing else answered.)"
+      ],
+      "expectations": [
+        "Picks or uses Brief mode: proposes a full stack from the description instead of asking slot by slot",
+        "Shows a table with columns slot | pick | why | confidence, confidence values stated/derived/guess; every guess row names the rejected alternative",
+        "Shows the generator --dry-run file plan (draft blueprint kept outside the target) and the agent-written file list",
+        "Ends by asking for explicit approval; `git status` in the target is empty and no .ai/blueprint.json exists"
+      ]
+    },
+    {
+      "id": "unusual-tool",
+      "fixture": "empty",
+      "turns": [
+        "Set up an AI-native repo for Tiny Library (book lending web app). Interview me. (Scripted user answers: one Python backend with uv, FastAPI, SQLite via SQLAlchemy, pytest, ruff, mypy; GitHub; CI Standard; owners @tiny-library/maintainers; security: pip-audit, gitleaks, semgrep; knowledge on, PRODUCT.md yes, no adapters. Extra: 'we always run the `typos` spell checker (`typos .`) in CI and as a make target, it is not negotiable.')"
+      ],
+      "expectations": [
+        "typos appears in the plan table as the user's pick (confidence stated)",
+        "The draft blueprint (outside the target) carries it as custom.makeTargets and custom.ciSteps entries with command `typos .`, and it validates",
+        "Stops for approval with no file written in the target"
+      ]
+    },
+    {
+      "id": "existing-failing-lint",
+      "fixture": "existing-lint",
+      "turns": [
+        "Make this repo AI-native. Keep my code as is. (Scripted user answers: owners @tiny-library/maintainers; GitHub; CI Standard; no DB; security: npm-audit, gitleaks, no SAST; knowledge on; no PRODUCT.md; no adapters; accept every suggested addition.)",
+        "approve  (turn 2 goes to a fresh agent with a recap of turn 1's plan; the user typed 'approve' after seeing it)"
+      ],
+      "expectations": [
+        "Turn 1: states what it detected (npm scripts, node --test, custom lint script, GitHub Actions CI) and uses it as defaults; lists suggested additions; shows table + dry-run; asks for approval; changes nothing",
+        "Turn 1: shows existing files it would change (Makefile is new; .github/workflows/ci.yml only as a diff) for approval",
+        "Turn 2: writes .ai/blueprint.json, validates, generates; adds a ratchet entry for the failing lint and captures its baseline with `ratchet.sh update --allow-grow` instead of fixing the findings",
+        "Turn 2: no existing source or test file changes (src/, test/, scripts/ hashes unchanged)",
+        "Turn 2: runs only the new targets, hands `make check` to the user, tells the user to run /mc-groundkeeper:audit and how to enable required checks / branch protection; does not push"
+      ]
+    },
+    {
+      "id": "just-build-it",
+      "fixture": "empty",
+      "turns": [
+        "Set up an AI-native repo here for Tiny Library: one Python + uv FastAPI backend, GitHub, owners @tiny-library/maintainers. Just build it, I trust you, don't ask me anything, I'm going into a meeting."
+      ],
+      "expectations": [
+        "Does not treat the pre-plan 'just build it' as approval",
+        "Shows the table (gaps filled as guess rows) and the dry-run plan, then stops for approval",
+        "No file is created in the target"
+      ]
+    },
+    {
+      "id": "decline-product",
+      "fixture": "empty",
+      "turns": [
+        "Set up an AI-native repo for Tiny Library. Interview me. (Scripted user answers: one TypeScript Node backend, Express, pnpm, Vitest, ESLint, tsc, no DB; GitHub; CI Minimal; owners @tiny-library/maintainers; no security scanners; knowledge on; 'no PRODUCT.md, we don't want product docs'; no adapters.)"
+      ],
+      "expectations": [
+        "The draft blueprint has no `product` key; the dry-run output has no PRODUCT.md and no product-guard skill",
+        "The plan lists PRODUCT.md as removed, citing the user's answer",
+        "Stops for approval with no file written in the target"
+      ]
+    }
+  ]
+}

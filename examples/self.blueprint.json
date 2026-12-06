@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "kitVersion": "0.1.0",
+  "mode": "existing",
+  "project": {
+    "name": "mc-groundkeeper",
+    "purpose": "A Claude Code plugin that sets up, audits and evolves an AI-native repository from one approved blueprint.",
+    "owners": ["@mateuszciolkowski"]
+  },
+  "platforms": ["github"],
+  "taskRunner": { "kind": "make" },
+  "components": [
+    {
+      "name": "kit", "path": ".", "language": "javascript", "framework": "", "packageManager": "",
+      "tools": { "test": "make test", "lint": "make lint", "typecheck": "", "format": "" }
+    }
+  ],
+  "ci": { "package": "custom", "items": ["lint", "test", "commit-format", "pr-check"] },
+  "guards": {
+    "coChange": [
+      { "glob": "generator/schema/**", "doc": "skills/setup/references/blueprint.md" },
+      { "glob": "commands/**", "doc": "README.md" }
+    ]
+  },
+  "agents": { "skills": ["review", "address-review"] },
+  "knowledge": { "enabled": true },
+  "openQuestions": [
+    {
+      "question": "What is the final project name?",
+      "why": "The name is the plugin namespace, so it appears in every command (/ai-native-repo:setup) and in generated files.",
+      "howToFind": "Maintainers pick it before the first public release.",
+      "interim": "The working name ai-native-repo is used everywhere."
+    },
+    {
+      "question": "How should entrypoint-budget.sh and oq-check.sh skip files a kit repo ships as fixtures?",
+      "why": "Generator snapshots (tests/generator/__snapshots__/*/AGENTS.md) and skill evals contain entry points and TODO(OQ-N) samples, so both checks fail on this repo and the guard CI item cannot be enabled.",
+      "howToFind": "Design an exclude list (for example a pathspec file in .ai/), add it to the hook templates with tests in tests/scripts/, then regenerate.",
+      "interim": "The guard item is left out of ci.items here; doc co-change rules still run in the commit hooks (commit-guard.sh, git commit-msg)."
+    }
+  ]
+}

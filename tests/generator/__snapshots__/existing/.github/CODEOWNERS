@@ -1,0 +1,13 @@
+# The agent layer (entry points, agent tooling, knowledge, CI) needs an owner's review.
+/AGENTS.md @tiny-library/maintainers
+**/AGENTS.md @tiny-library/maintainers
+/CLAUDE.md @tiny-library/maintainers
+**/CLAUDE.md @tiny-library/maintainers
+/.claude/ @tiny-library/maintainers
+/.ai/ @tiny-library/maintainers
+/.agents/ @tiny-library/maintainers
+/docs/adr/ @tiny-library/maintainers
+/docs/lessons/ @tiny-library/maintainers
+/docs/areas/ @tiny-library/maintainers
+/docs/open-questions.md @tiny-library/maintainers
+/.github/ @tiny-library/maintainers

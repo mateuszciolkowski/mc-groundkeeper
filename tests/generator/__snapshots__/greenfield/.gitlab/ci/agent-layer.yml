@@ -1,0 +1,71 @@
+# Agent-layer checks: thin wrappers around make targets and .ai/hooks/*.sh.
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+#
+# Security notes (GitLab docs, checked 2026-12):
+# - These jobs need no CI/CD variables or secrets and use no CI_JOB_TOKEN API calls. Keep it that way:
+#   do not mark variables used here as needed, and keep the job token allowlist at its default (this project only).
+# - They run only in merge request pipelines. Fork MRs run in the fork by default, without the
+#   parent's variables; running them in the parent exposes all its variables, so review .gitlab-ci.yml
+#   and .gitlab/ci/ changes first. Protected variables never reach unprotected MR branches.
+# - CI_MERGE_REQUEST_DESCRIPTION is cut at 2700 characters; pr-check fails instead of checking a partial body.
+# - Label and description changes do not start a pipeline, and a retried job keeps the old values:
+#   start a new MR pipeline after adding 'ratchet-approved' or fixing the description.
+# Sources: docs.gitlab.com/ci/pipelines/merge_request_pipelines/ (forks),
+#   docs.gitlab.com/ci/variables/ (protected variables), docs.gitlab.com/ci/jobs/ci_job_token/,
+#   docs.gitlab.com/ci/variables/predefined_variables/, docs.gitlab.com/ci/runners/configure_runners/ (GIT_DEPTH).
+.agent-layer:
+  image: buildpack-deps:bookworm
+  variables:
+    GIT_DEPTH: "0"
+    BASE: $CI_MERGE_REQUEST_DIFF_BASE_SHA
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_LABELS =~ /(^|,)ratchet-approved(,|$)/
+      variables:
+        APPROVED: --approved
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+guard:
+  extends: .agent-layer
+  script:
+    - make -f .ai/make/agent.mk guard BASE="$BASE"
+    - bash .ai/hooks/unicode-guard.sh --range "$BASE" HEAD
+    - bash .ai/hooks/oq-check.sh
+
+commit-format:
+  extends: .agent-layer
+  script:
+    - bash .ai/hooks/commit-format.sh --range "$BASE" HEAD
+
+pr-check:
+  extends: .agent-layer
+  script:
+    - test "$CI_MERGE_REQUEST_DESCRIPTION_IS_TRUNCATED" != true || { echo "MR description is over 2700 characters, so GitLab truncates it; shorten it" >&2; exit 1; }
+    - printf '%s\n' "$CI_MERGE_REQUEST_DESCRIPTION" > "${TMPDIR:-/tmp}/mr-body.md"
+    - make -f .ai/make/agent.mk pr-check PR_BODY="${TMPDIR:-/tmp}/mr-body.md" BASE="$BASE"
+
+security-deps:
+  extends: .agent-layer
+  # Image from blueprint ci.gitlabImage: it must carry the stack runtimes `make setup` needs.
+  image: buildpack-deps:bookworm
+  script:
+    # Root `make setup` installs the configured scanners.
+    - make setup
+    - make -f .ai/make/agent.mk security-deps
+
+security-secrets:
+  extends: .agent-layer
+  # Image from blueprint ci.gitlabImage: it must carry the stack runtimes `make setup` needs.
+  image: buildpack-deps:bookworm
+  script:
+    # Root `make setup` installs the configured scanners.
+    - make setup
+    - make -f .ai/make/agent.mk security-secrets
+
+security-code:
+  extends: .agent-layer
+  # Image from blueprint ci.gitlabImage: it must carry the stack runtimes `make setup` needs.
+  image: buildpack-deps:bookworm
+  script:
+    # Root `make setup` installs the configured scanners.
+    - make setup
+    - make -f .ai/make/agent.mk security-code

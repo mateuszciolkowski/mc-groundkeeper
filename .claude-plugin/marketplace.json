@@ -1,0 +1,12 @@
+{
+  "name": "mc-groundkeeper",
+  "description": "Marketplace for the mc-groundkeeper plugin.",
+  "owner": { "name": "Mateusz Ciołkowski" },
+  "plugins": [
+    {
+      "name": "mc-groundkeeper",
+      "source": "./",
+      "description": "Set up, audit and evolve an AI-native repository from one blueprint."
+    }
+  ]
+}

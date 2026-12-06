@@ -1,0 +1,20 @@
+# Tag-triggered GitHub Release with generated notes. Nothing is built, published or shipped anywhere.
+# Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

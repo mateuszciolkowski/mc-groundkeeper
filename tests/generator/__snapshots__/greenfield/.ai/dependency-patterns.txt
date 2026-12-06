@@ -1,0 +1,5 @@
+# Commands that change dependencies (extended regex, matched per simple command). Used by dependency-scan.sh.
+^uv (add|remove)
+^pip install
+^pnpm (add|remove|install)
+

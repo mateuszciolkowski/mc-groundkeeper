@@ -1,0 +1,13 @@
+# Dependency update PRs. Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+{{#each ci.ecosystems}}{{#if this.ecosystem}}  - package-ecosystem: "{{this.ecosystem}}"
+    directory: "{{this.directory}}"
+    schedule:
+      interval: "weekly"
+{{else}}  # {{this.name}} ({{this.language}}, {{this.packageManager}}): no known Dependabot ecosystem; add an entry by hand.
+{{/if}}{{/each}}
