@@ -21,7 +21,7 @@ The generator writes the agent layer: `.ai/`, the entry points, `agent.mk`, the 
 | DB docs (DB + ORM only) | `docs/database/README.md` and one doc per table (the `database-docs` repo skill describes the format), plus the recipe's sync test wired into `make test`, plus a `guards.coChange` rule from the models path to `docs/database/` |
 | Interview ADRs | see ai-layer.md |
 
-In an existing repo, each of these that already exists is listed in the plan as "present, untouched", or changed through a diff the user approved. Every file in this table is listed in the plan before approval.
+In an existing repo, each of these that already exists is listed in the plan as "present, untouched", or changed through a diff the user approved. "Present" means it meets its row, and you checked: a data-model doc that misses tables or columns of the schema, or has no sync test, is "partial", and the plan lists what is missing and how it gets filled. Every file in this table is listed in the plan before approval.
 
 ## Prove each guard red once
 

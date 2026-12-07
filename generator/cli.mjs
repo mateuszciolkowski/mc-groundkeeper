@@ -32,6 +32,12 @@ function main(argv) {
   const res = applyPlan(target, outputs, plan, manifest, { dryRun: !!values["dry-run"] });
   if (!values["dry-run"]) writeManifest(target, res.manifest);
   for (const p of plan) console.log(`${p.action} ${p.dest}${p.note ? ` (${p.note})` : ""}`);
+  // A database nobody documents is easy to miss when only some pieces are picked: the plan says so (ADR 0015).
+  if (!bp.pieces.includes("entity-docs")) {
+    for (const c of bp.components.filter((c) => c.db?.orm)) {
+      console.log(`note ${c.name}: database (${c.db.engine} via ${c.db.orm}) without the entity-docs piece, so nothing checks its tables and columns against docs/database`);
+    }
+  }
   return res.conflicts.length ? 3 : 0;
 }
 

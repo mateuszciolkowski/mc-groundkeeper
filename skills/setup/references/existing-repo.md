@@ -58,7 +58,8 @@ A repo that already has `AGENTS.md` or `CLAUDE.md` holds rules somebody learned 
 | A rule that holds for every task ("build the feature in both clients", "back up the database before a migration") | `custom.rules`, one line each, rendered first under "Rules that are easy to break" |
 | A fact about one component (layering, runtime version, state pattern) | `components[].conventions` |
 | How an area works, a flow, a trap | an area note in `docs/areas/` with `paths:`, shown when a matching file is edited |
-| Architecture, layout, the data model | `docs/ARCHITECTURE.md` or the doc that already covers it: link it, do not copy it |
+| Architecture and layout | `docs/ARCHITECTURE.md` or the doc that already covers it: link it, do not copy it |
+| The data model (a database with an ORM) | the `entity-docs` piece: `docs/database/` with one doc per table and the sync test. An existing data-model doc is not a reason to leave the piece out: compare it with the schema first and list the missing tables and columns in the plan. It keeps what the table docs do not cover (connection, migrations) and links to `docs/database/` |
 | "A change to X updates doc Y" | `guards.coChange` |
 | A decision and its reason | an ADR |
 | Commands | Makefile targets, or `custom.makeTargets` |

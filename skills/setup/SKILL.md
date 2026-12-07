@@ -135,6 +135,7 @@ Seed-once files (`docs/adr/README.md`, `docs/lessons/README.md`, `docs/areas/REA
 | "They said just build it / don't ask" | That was said before the plan existed. Use Brief mode and still stop at the table. |
 | "Scripted answers cover every slot, so I can generate" | Answers fill the table. Approval is a separate, explicit reply to the plan. |
 | "A draft `.ai/blueprint.json` in the target is harmless" | It is a file in the target. Drafts live in a temp dir. |
+| "The repo already has a database doc, so the data model is covered" | Compare it with the schema. A doc that misses tables or columns is partial: propose `entity-docs` and list the gaps in the plan. |
 | "Their tool isn't in the menu or the schema, so I'll use the standard one" | Rule 3. Use `custom.makeTargets` and `custom.ciSteps`, or the tool's full command. |
 | "Lint fails, so I'll fix those few findings" | Rule 4. Baseline them with the ratchet. Fixing them is the user's call, made later. |
 | "The existing CI needs a step, I'll just add it" | Show the diff for that file and get it approved. |
