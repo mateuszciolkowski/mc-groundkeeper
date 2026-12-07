@@ -44,8 +44,8 @@ else GIT_AUTHOR_NAME=review GIT_AUTHOR_EMAIL=review@localhost GIT_COMMITTER_NAME
 ```bash
 set -u; REPO='<repo top>'; BASE='<base sha40>'; HEAD='<head sha40>'
 RUN=$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX") && RUN=$(cd "$RUN" && pwd -P) || exit 1; export GIT_LFS_SKIP_SMUDGE=1
-g() { git -C "$RUN/wt" -c core.hooksPath=/dev/null "$@"; }
-{ git clone -q --shared --no-checkout "$REPO" "$RUN/wt" && g checkout -q --detach "$HEAD" && g worktree add -q --detach "$RUN/base" "$BASE"; } || { rm -rf -- "$RUN"; exit 1; }
+g() { git -C "$RUN/wt" "$@"; }
+{ git clone -q --shared --no-checkout "$REPO" "$RUN/wt" && g update-ref --no-deref HEAD "$HEAD" && g read-tree -u --reset "$HEAD" && g worktree add -q --no-checkout --detach "$RUN/base" "$BASE" && git -C "$RUN/base" read-tree -u --reset "$BASE"; } || { rm -rf -- "$RUN"; exit 1; }
 g diff --no-ext-diff --no-textconv --name-status "$BASE" "$HEAD" > "$RUN/files.txt"
 g diff --no-ext-diff --no-textconv "$BASE" "$HEAD" -- . ':(exclude,glob)**/*.lock' ':(exclude,glob)**/*-lock.*' ':(exclude,glob)**/go.sum' ':(exclude,glob)**/*.min.*' > "$RUN/scope.diff"
 g diff --no-ext-diff --no-textconv "$BASE" "$HEAD" -- ':(glob)**/*.lock' ':(glob)**/*-lock.*' ':(glob)**/go.sum' > "$RUN/lockfiles.diff"
@@ -53,7 +53,7 @@ g log --format='%h %s%n%b' "$BASE..$HEAD" > "$RUN/commits.txt"
 echo "RUN=$RUN"; wc -l < "$RUN/files.txt"; g diff --shortstat "$BASE" "$HEAD"
 ```
 
-`RUN` is canonical (`pwd -P`: no `//`, no `/var` symlink), so rules built from it match. Empty `files.txt`: nothing to review, remove `<run>` and stop. Also leave out of `scope.diff` any file the repo marks generated (`linguist-generated`, a "generated, do not edit" header).
+`RUN` is canonical (`pwd -P`: no `//`, no `/var` symlink), so rules built from it match. No command here runs a git hook (`--no-checkout`, then `read-tree`), so nothing from the reviewed tree or the user's hook setup executes; do not override `core.hooksPath` instead, the repo's guard blocks it. Empty `files.txt`: nothing to review, remove `<run>` and stop. Also leave out of `scope.diff` any file the repo marks generated (`linguist-generated`, a "generated, do not edit" header).
 
 ## 2. Mode
 
