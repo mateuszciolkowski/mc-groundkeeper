@@ -23,5 +23,6 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 0011 | [The agent layer can be installed one piece at a time](0011-pieces.md) |
 | 0012 | [Every task carries acceptance criteria from start to hand-off](0012-acceptance-criteria.md) |
 | 0013 | [Review findings below a risk threshold are filed, not fixed](0013-review-fix-threshold.md) |
+| 0014 | [What an existing repo already has goes into the blueprint](0014-existing-repo-fit.md) |
 
-Next free number: 0014
+Next free number: 0015

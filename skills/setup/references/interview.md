@@ -42,6 +42,7 @@ Recommended option first. These menus are not exhaustive: for a stack that is no
 **Round 3 — Shared infra.**
 - Task runner: make (recommended), or keep the existing runner, which gets a thin Makefile delegating to it (`taskRunner.kind: other`).
 - Platforms: GitHub · GitLab · both.
+- Base branch: the branch PRs/MRs target. `main` (recommended for a new repo); in an existing repo, the detected one (`project.baseBranch`).
 - With GitLab: the image for the tool-running CI jobs (`ci.gitlabImage`, see blueprint.md). Recommend the recipe's image for one stack. For several stacks, propose an image that covers all of them.
 - CI package:
 
@@ -92,6 +93,11 @@ No deploy or CD: say it is out of scope if asked.
 | Extra commands the team runs | `custom.makeTargets`, listed in `AGENTS.md` Commands |
 | A tool not in any menu | its full command (`tools.*`, `security.*`), or `custom.makeTargets` + `custom.ciSteps` |
 | Traps, legacy not to copy | area notes in `docs/areas/` with `paths:`, surfaced by knowledge lookup |
+| A rule that holds for every task | `custom.rules` |
+| A fact about one component that no config reveals | `components[].conventions` |
+| Claude Code hooks the repo already has | `custom.hooks` |
+| A generated file the user keeps their own version of | `custom.keep` |
+| The branch PRs/MRs target | `project.baseBranch` |
 | Decisions made outside the repo; decisions taken in this interview | ADRs, `status: accepted` (ai-layer.md) |
 | "We don't know yet" | `openQuestions` (question, why, howToFind, interim) |
 | Auth notes, hot spots | area notes, plus `guards.coChange` where a doc must follow |

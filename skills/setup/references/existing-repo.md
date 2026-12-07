@@ -15,6 +15,8 @@ The kit adapts to the repo, not the other way round. Detect first. Keep what is 
 | DB / ORM | migrations dirs, ORM config, models |
 | Docs and conventions | `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`, `CONTRIBUTING.md`, commit history style |
 | Owners | `CODEOWNERS`, `docs/CODEOWNERS`, `.github/CODEOWNERS`, `.gitlab/CODEOWNERS` if present |
+| Base branch | the base of recent merged PRs/MRs, the branches CI triggers on, the contribution docs |
+| Agent setup already there | `AGENTS.md`, `CLAUDE.md` (root and per component), `.claude/settings.json` hooks, existing ADRs |
 | Current state of the gates | see "Running existing commands" below |
 
 State the result in one line, then fill the table with these values as `detected` rows. Ask only about what detection left open.
@@ -46,6 +48,40 @@ Derived from the analysis, each with its reason. The user ticks which ones go in
 - Existing `Makefile`, CI files, manifests, tool configs and `.gitignore`: show the exact diff in the plan, one file at a time, and apply it only after approval. Appending `-include .ai/make/agent.mk` to an existing Makefile is such a diff. With another task runner, add a new thin `Makefile` that delegates (`taskRunner.kind: other`).
 - Existing CODEOWNERS (any of the four paths above): GitHub and GitLab read only one CODEOWNERS file, so a second one would either override the existing rules or be ignored. The generator skips its own and prints `skipped .github/CODEOWNERS (existing CODEOWNERS at <x>)`. In the plan, show the diff that appends the agent-layer owner block from the preview (`<draft>/preview/.github/CODEOWNERS` or `.gitlab/CODEOWNERS`) to the end of `<x>`, and apply it after approval.
 - Generator conflicts: the generator never overwrites a pre-existing file. It writes `<file>.new` and exits 3, and you resolve each one with the user (see SKILL.md, "Conflicts").
+
+## Existing entry points
+
+A repo that already has `AGENTS.md` or `CLAUDE.md` holds rules somebody learned the hard way, usually in files longer than the budgets allow (root `AGENTS.md` 80 lines, a component `AGENTS.md` 40, any `CLAUDE.md` 20). The generated entry points replace those files, so every section needs a new home before approval. Read each file and put a table in the plan, `section | lands in`, with nothing left unassigned:
+
+| Content | Lands in |
+|---|---|
+| A rule that holds for every task ("build the feature in both clients", "back up the database before a migration") | `custom.rules`, one line each, rendered first under "Rules that are easy to break" |
+| A fact about one component (layering, runtime version, state pattern) | `components[].conventions` |
+| How an area works, a flow, a trap | an area note in `docs/areas/` with `paths:`, shown when a matching file is edited |
+| Architecture, layout, the data model | `docs/ARCHITECTURE.md` or the doc that already covers it: link it, do not copy it |
+| "A change to X updates doc Y" | `guards.coChange` |
+| A decision and its reason | an ADR |
+| Commands | Makefile targets, or `custom.makeTargets` |
+
+Then take the generated version of each entry point (choice (a) in "Conflicts"). Keep the wording of a moved rule, and drop only what its new place already says. The old text stays in git history.
+
+A file that only points elsewhere (an `AGENTS.md` holding the line `CLAUDE.md`, a symlink) has nothing to move.
+
+## Existing Claude Code hooks
+
+Hooks already in `.claude/settings.json` go into `custom.hooks` (`event`, `matcher`, `command`, optional `timeout`, and a `description` that `CLAUDE.md` lists). The generated file then carries them next to the kit's hooks, and regeneration never conflicts. The scripts they call stay where they are. Permissions the file already had are a merge the user approves (choice (c)).
+
+## Files the repo keeps
+
+When the user keeps their own version of a generated file (often `docs/README.md`), add its path to `custom.keep`. The generator reports it as `skipped` and never proposes it again. Without that, the file conflicts on every regeneration.
+
+## Base branch
+
+When PRs and MRs target a branch other than `main` (`dev`, `develop`, `trunk`), set `project.baseBranch`. `make guard` and `make pr-check` then diff against `origin/<baseBranch>`, and `AGENTS.md` says where branches start and where PRs go. Detect it, and confirm it with the user when the signals disagree.
+
+## Existing ADRs
+
+Keep them, with their numbering and file names. To make one visible to knowledge lookup, add the front matter (`paths`, `owner`, `status`, `date`) through an approved diff; the body stays as written. List them in the `docs/adr/README.md` index and set `Next free number` to continue their sequence.
 
 ## Ratchet capture
 

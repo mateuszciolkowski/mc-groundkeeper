@@ -53,6 +53,24 @@ function semanticErrors(bp) {
   if ((bp.pieces || []).includes("entity-docs") && !bp.components.some((c) => c.db)) {
     errors.push("pieces: entity-docs needs a component with db.engine (the database whose entities get docs)");
   }
+  // rendered into a Makefile and shell commands: a plain branch name only
+  if (bp.project.baseBranch !== undefined && !/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(bp.project.baseBranch)) {
+    errors.push("project.baseBranch: must be a plain branch name (letters, digits, . _ / -)");
+  }
+  const custom = bp.custom || {};
+  const oneLine = (v, at) => { if (/[\r\n]/.test(v)) errors.push(`${at}: must be one line`); };
+  (custom.rules || []).forEach((r, i) => oneLine(r, `custom.rules[${i}]`));
+  bp.components.forEach((c, i) => (c.conventions || []).forEach((r, j) => oneLine(r, `components[${i}].conventions[${j}]`)));
+  (custom.hooks || []).forEach((h, i) => {
+    if (!/^[A-Z][A-Za-z]+$/.test(h.event)) errors.push(`custom.hooks[${i}].event: must be a Claude Code hook event name such as PreToolUse`);
+    oneLine(h.command, `custom.hooks[${i}].command`);
+    if (h.description) oneLine(h.description, `custom.hooks[${i}].description`);
+    if (h.timeout !== undefined && h.timeout < 1) errors.push(`custom.hooks[${i}].timeout: must be at least 1 (seconds)`);
+  });
+  (custom.keep || []).forEach((k, i) => {
+    const norm = k.replace(/\\/g, "/");
+    if (norm.startsWith("/") || norm.split("/").includes("..")) errors.push(`custom.keep[${i}]: must be a path inside the repo`);
+  });
   const seen = new Set();
   ((bp.custom && bp.custom.makeTargets) || []).forEach((t, i) => {
     const at = `custom.makeTargets[${i}]`;
@@ -106,6 +124,6 @@ export function loadBlueprint(path) {
   bp.oversight = { remote: "ask", manualTest: true, ...bp.oversight };
   bp.guards = { coChange: [], ...bp.guards };
   bp.openQuestions = bp.openQuestions || [];
-  bp.custom = { makeTargets: [], ciSteps: [], docs: [], skills: [], ...bp.custom };
+  bp.custom = { makeTargets: [], ciSteps: [], docs: [], skills: [], rules: [], hooks: [], keep: [], ...bp.custom };
   return bp;
 }

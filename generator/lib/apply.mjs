@@ -20,6 +20,7 @@ function diskHash(abs) {
 
 export function planFiles(targetDir, outputs, manifest) {
   const plan = outputs.map((o) => {
+    if (o.keep) return { action: "skipped", dest: o.dest, note: "kept: listed in custom.keep" };
     // a file at any yieldTo path the generator did not write takes precedence: skip this output
     const theirs = (o.yieldTo || []).find((p) => !(p in manifest.files) && diskHash(path.join(targetDir, p)) !== null);
     if (theirs) return { action: "skipped", dest: o.dest, note: `existing ${path.posix.basename(theirs)} at ${theirs}` };
@@ -33,7 +34,8 @@ export function planFiles(targetDir, outputs, manifest) {
   });
   const dests = new Set(outputs.map((o) => o.dest));
   for (const dest of Object.keys(manifest.files)) {
-    if (!dests.has(dest)) plan.push({ action: "orphan", dest });
+    // an orphan already deleted from disk is done: applyPlan drops it from the manifest
+    if (!dests.has(dest) && diskHash(path.join(targetDir, dest)) !== null) plan.push({ action: "orphan", dest });
   }
   return plan;
 }
@@ -66,7 +68,12 @@ export function applyPlan(targetDir, outputs, plan, manifest, { dryRun = false }
       conflicts.push(dest);
       if (!dryRun) write(abs + ".new", o, false);
       if (o.seed) files[dest] = "seed"; // pre-existing file: proposed once via .new, then left alone
+    } else if (action === "skipped" && o.keep) {
+      delete files[dest]; // the repo owns it now; the generator no longer tracks it
     }
+  }
+  for (const dest of Object.keys(files)) {
+    if (!byDest.has(dest) && diskHash(path.join(targetDir, dest)) === null) delete files[dest];
   }
   return { manifest: { version: 1, files }, conflicts };
 }

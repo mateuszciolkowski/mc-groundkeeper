@@ -18,7 +18,7 @@ With `oversight.manualTest: true` (missing = `true`), step 3b is part of the tas
 
 **Acceptance criteria** say what "done" means for this task. They are written at its start, before any code, to `"$(git rev-parse --absolute-git-dir)/TASK.md"` (inside the git dir, never committed): 3 to 7 lines `- [ ] <criterion>`, each one a person or a command can check ("`POST /orders` with an empty cart returns 422", not "orders work well"). They come from the request; what the request does not settle becomes an assumption, not a question. No `TASK.md` at the end: write the criteria now from the user's request, before step 3b, and say so under Assumptions.
 
-Paths come from `.ai/config.json` (`paths.decisions`, `paths.lessons`, `paths.areas`). `BASE` is the ref the PR/MR targets, default `origin/main` (as in `.ai/make/agent.mk`).
+Paths come from `.ai/config.json` (`paths.decisions`, `paths.lessons`, `paths.areas`). `BASE` is the ref the PR/MR targets: the `BASE` default in `.ai/make/agent.mk` (`origin/main`, or the blueprint's `project.baseBranch`).
 
 ## Steps
 

@@ -74,6 +74,7 @@ Ask only for facts that the code cannot tell you: commands, traps, legacy code n
 4. Present the plan in this order:
    - **Blueprint table** `slot | pick | why | confidence`, one row per slot. Confidence is one of `stated`, `detected`, `derived` or `guess`. The why of every `guess` row ends with `rejected: <alternative>`.
    - **Suggested additions** (existing repo only): each with its reason, for the user to tick.
+   - **Existing entry points** (existing repo with its own `AGENTS.md` or `CLAUDE.md`): where every section of the old files lands, as in [references/existing-repo.md](references/existing-repo.md#existing-entry-points). Nothing is left unassigned.
    - **Removed or declined:** each item with the answer that removed it.
    - **Generator plan:** the dry-run output, grouped by action.
    - **CI job requirements:**
@@ -122,7 +123,7 @@ In this order. Each step can be checked before the next one.
 For each `<file>.new`:
 
 1. Show `diff -u <file> <file>.new`.
-2. Offer the choices: (a) take the generated version; (b) keep the file as it is; (c) merge the two (you write the merge, the user approves it).
+2. Offer the choices: (a) take the generated version; (b) keep the file as it is, and add its path to `custom.keep` so it stops conflicting; (c) merge the two (you write the merge, the user approves it).
 3. Wait for the answer. Never delete a `.new` file before the user has chosen.
 
 Seed-once files (`docs/adr/README.md`, `docs/lessons/README.md`, `docs/areas/README.md`, `docs/open-questions.md`, `PRODUCT.md`) conflict only when the repo already had them. Never offer (a) for those: it would delete the team's existing content. Offer (b) or (c), where the merge keeps every existing line. The generator never touches them again afterwards.

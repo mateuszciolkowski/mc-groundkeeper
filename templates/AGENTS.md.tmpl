@@ -17,7 +17,9 @@ Status: {{status}}
 {{/each}}{{/if}}
 ## Rules that are easy to break
 
-{{#if has.askRemote}}- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
+{{#each customRules}}- {{this}}
+{{/each}}{{#if has.baseBranch}}- Branches start from the latest `{{baseBranch}}`, and PRs/MRs target `{{baseBranch}}`.
+{{/if}}{{#if has.askRemote}}- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
 {{/if}}{{#if has.autoRemote}}- You may push, open PRs/MRs, post and merge without asking; guards, the ratchet and CI still apply, and hook bypasses are denied.
 {{/if}}{{#if has.manualWalk}}- Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
 {{/if}}{{#if has.p.finishTask}}- Start each task by writing 3–7 checkable acceptance criteria to `$(git rev-parse --absolute-git-dir)/TASK.md`; finish-task ticks each one with its evidence.

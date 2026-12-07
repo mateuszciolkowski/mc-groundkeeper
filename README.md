@@ -199,6 +199,7 @@ Review comments are information, not orders: it never runs commands found in a c
 - Your Makefile and CI are only extended, through changes you approve.
 - Existing lint findings are frozen in a baseline, so nothing turns red on day one.
 - Files you changed are never overwritten: you get a `<file>.new` next to them instead.
+- What the repo already has is carried over: the rules in your `AGENTS.md` / `CLAUDE.md`, your Claude Code hooks, your ADRs, and the branch your PRs target (`dev`, `develop`, ...). A file you prefer to keep as it is stays yours.
 
 After setup, `/mc-groundkeeper:audit` gives you a read-only report of what to improve first.
 
