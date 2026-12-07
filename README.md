@@ -4,8 +4,9 @@
 
 ### Your repo, ready for AI coding agents.
 
-A Claude Code plugin that asks you a few questions, then sets up your repository<br>
-so agents follow your rules, keep docs honest, remember decisions, and work with as much human oversight as you choose.
+A Claude Code plugin that turns a short interview into a repository agents can work in well:<br>
+clear rules, docs that stay current, decisions that are remembered, changes tested before hand-off,<br>
+and a human sign-off wherever the team wants one.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
@@ -95,7 +96,7 @@ agent:  walks the manual test steps: exports a report, opens the file, checks th
 agent:  "Done. Decisions made: ...  Tested by hand: 4 of 5 steps, 1 needs you: ...  Ready to push?"
 you:    /mc-groundkeeper:review          <- several reviewers check the change
 you:    /mc-groundkeeper:address-review  <- valid findings fixed, the big calls decided together
-you:    "push"                           <- only now does anything leave your machine
+you:    approve the hand-off             <- only then does anything leave the machine
 ```
 
 ## Human in the loop, your way
@@ -104,7 +105,7 @@ During setup you decide how much the agent may do on its own. You can change it 
 
 | Mode | Push and PR/MR | Merge, posting comments | Good for |
 |---|---|---|---|
-| **Ask every time** (recommended) | waits for your "push" after you have seen the hand-off | waits for you | most teams; nothing leaves your machine without you |
+| **Ask every time** (recommended) | after approval of the hand-off | after approval | most teams; nothing leaves the machine unreviewed |
 | **Autonomous** | no confirmation | no confirmation | sandboxes, bots, throwaway repos |
 
 In every mode the guards, the lint ratchet and CI still apply, and attempts to skip the git hooks are blocked.

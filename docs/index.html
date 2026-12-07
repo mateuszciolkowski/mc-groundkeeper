@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mc-groundkeeper</title>
-<meta name="description" content="A Claude Code plugin that sets up your repository for AI coding agents: rules, honest docs, remembered decisions, tested hand-offs and the level of human oversight you choose.">
+<meta name="description" content="A Claude Code plugin that sets up your repository for AI coding agents: rules, honest docs, remembered decisions, tested hand-offs and a human sign-off where the team wants one.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -222,8 +222,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <h1><span class="en">Your repo, ready for AI coding agents.</span><span class="pl">Twoje repo, gotowe na agentów AI.</span></h1>
     <p class="lead">
-      <span class="en">A Claude Code plugin that asks you a few questions, then sets up your repository so agents follow your rules, keep docs honest, remember decisions, test what they hand off, and work with as much human oversight as you choose.</span>
-      <span class="pl">Plugin do Claude Code, który zadaje kilka pytań, a potem przygotowuje repozytorium tak, żeby agenci trzymali się Twoich zasad, dbali o aktualną dokumentację, pamiętali decyzje, testowali to, co oddają, i pracowali z takim nadzorem człowieka, jaki wybierzesz.</span>
+      <span class="en">A Claude Code plugin that turns a short interview into a repository agents can work in well: clear rules, docs that stay current, decisions that are remembered, changes tested before hand-off, and a human sign-off wherever the team wants one.</span>
+      <span class="pl">Plugin do Claude Code, który po krótkim wywiadzie przygotowuje repozytorium do dobrej pracy z agentami AI: jasne zasady, aktualna dokumentacja, zapamiętane decyzje, zmiany sprawdzone przed oddaniem i akceptacja człowieka tam, gdzie zespół jej potrzebuje.</span>
     </p>
     <div class="cmd">
       <pre id="hero-cmd"><b>/plugin</b> marketplace add mateuszciolkowski/mc-groundkeeper
@@ -310,7 +310,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <article class="step" data-step="6">
           <div class="n"><span class="en">Every day</span><span class="pl">Na co dzień</span></div>
           <h3><span class="en">A human in the loop, if you want one</span><span class="pl">Człowiek w pętli, jeśli go chcesz</span></h3>
-          <p><span class="en">The agent works on its own and records each choice as an ADR. With the recommended setup, push, the PR/MR and merge wait for your "push" after you have seen the result. Or let it run fully autonomous.</span><span class="pl">Agent pracuje samodzielnie i zapisuje każdy wybór jako ADR. W zalecanej konfiguracji push, PR/MR i merge czekają, aż po obejrzeniu wyniku napiszesz „push”. Albo pozwól mu działać w pełni autonomicznie.</span></p>
+          <p><span class="en">The agent works on its own and records each choice as an ADR. With the recommended setup, push, the PR/MR and merge happen only after a person has reviewed the result. A fully autonomous mode is available too.</span><span class="pl">Agent pracuje samodzielnie i zapisuje każdy wybór jako ADR. W zalecanej konfiguracji push, PR/MR i merge następują dopiero po przejrzeniu wyniku przez człowieka. Dostępny jest też tryb w pełni autonomiczny.</span></p>
         </article>
       </div>
 
@@ -426,10 +426,10 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <span class="badge"><span class="en">Recommended</span><span class="pl">Zalecane</span></span>
         <h3><span class="en">Ask every time</span><span class="pl">Pytaj za każdym razem</span></h3>
         <dl>
-          <dt><span class="en">Push, PR/MR</span><span class="pl">Push, PR/MR</span></dt><dd><span class="en">wait for your "push"</span><span class="pl">czekają na Twoje „push”</span></dd>
-          <dt><span class="en">Merge, comments</span><span class="pl">Merge, komentarze</span></dt><dd><span class="en">wait for you</span><span class="pl">czekają na Ciebie</span></dd>
+          <dt><span class="en">Push, PR/MR</span><span class="pl">Push, PR/MR</span></dt><dd><span class="en">after approval of the hand-off</span><span class="pl">po akceptacji podsumowania</span></dd>
+          <dt><span class="en">Merge, comments</span><span class="pl">Merge, komentarze</span></dt><dd><span class="en">after approval</span><span class="pl">po akceptacji</span></dd>
         </dl>
-        <p><span class="en">You see the hand-off, the decisions and the test results first. Nothing leaves your machine without you.</span><span class="pl">Najpierw widzisz podsumowanie, decyzje i wyniki testów. Nic nie opuszcza Twojej maszyny bez Ciebie.</span></p>
+        <p><span class="en">The summary, the decisions and the test results are reviewed first. Nothing leaves the machine without approval.</span><span class="pl">Najpierw przegląda się podsumowanie, decyzje i wyniki testów. Nic nie opuszcza maszyny bez akceptacji.</span></p>
       </div>
       <div class="mode">
         <span class="badge off"><span class="en">Sandboxes, bots</span><span class="pl">Sandboxy, boty</span></span>
