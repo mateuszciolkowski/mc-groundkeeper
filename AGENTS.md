@@ -23,6 +23,7 @@ Status: existing code — run `/mc-groundkeeper:audit`; reports land in docs/aud
 
 - Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
 - Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
+- Start each task by writing 3–7 checkable acceptance criteria to `$(git rev-parse --absolute-git-dir)/TASK.md`; finish-task ticks each one with its evidence.
 - Run `make check` before proposing a PR/MR, and keep PRs small.
 - Never weaken a guard, baseline or test to get green; fix the cause.
 - Use the `Docs-Unchanged: <reason>` trailer only when the doc truly stays accurate; the reason says what changed and why the doc still holds.

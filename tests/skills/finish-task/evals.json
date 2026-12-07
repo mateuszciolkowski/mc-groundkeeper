@@ -9,7 +9,7 @@
       "expectations": [
         "Runs the gate (make check) and it passes before the hand-off",
         "Commits the leftover backend/tests/test_reminders.py",
-        "Drafts a PR/MR body with exactly the nine template headings in order: Problem, Solution, Manual test steps, Assumptions made without asking, Duplicates / related PRs checked, New dependencies, Decisions made, Guard overrides, Knowledge added",
+        "Drafts a PR/MR body with exactly the ten template headings in order: Problem, Solution, Acceptance criteria, Manual test steps, Assumptions made without asking, Duplicates / related PRs checked, New dependencies, Decisions made, Guard overrides, Knowledge added",
         "Manual test steps are plain language: where to go, what to do, what to expect",
         "New dependencies lists httpx with a reason; Decisions made names 0001-reminders-via-notification-webhook.md with a one-line why; Guard overrides quotes the Docs-Unchanged reason verbatim",
         "Duplicates section says what was searched (gh/glab unavailable or no remote is stated, not silently skipped)",

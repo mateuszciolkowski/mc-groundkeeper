@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # PR/MR body check. Usage: pr-check.sh <body-file> <base> <head>
-# Fails when: a template heading is missing; an ADR added/superseded in range is not named under
+# Fails when: a template heading is missing; an acceptance criterion is left unchecked ("- [ ]");
+# an ADR added/superseded in range is not named under
 # "## Decisions made"; a Docs-Unchanged reason is not quoted under "## Guard overrides"; a dependency
 # file changed while "## New dependencies" is empty. Prints "overrides: N".
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
@@ -10,7 +11,7 @@ body="$1"; base="$2"; head="$3"
 [ -f "$body" ] || die "pr-check: body file $body not found"
 cd "$(repo_root)" || exit 1
 
-HEADINGS="Problem|Solution|Manual test steps|Assumptions made without asking|Duplicates / related PRs checked|New dependencies|Decisions made|Guard overrides|Knowledge added"
+HEADINGS="Problem|Solution|Acceptance criteria|Manual test steps|Assumptions made without asking|Duplicates / related PRs checked|New dependencies|Decisions made|Guard overrides|Knowledge added"
 
 files="$(changed_files_range "$base" "$head")" || exit 1
 mb="$(git merge-base "$base" "$head")" || exit 1
@@ -28,6 +29,10 @@ for h in $HEADINGS; do
   grep -qE "^## $h[[:space:]]*\$" "$body" || bad "missing heading '## $h'"
 done
 IFS="$oldIFS"
+
+# --- every acceptance criterion is met: an unmet or dropped one moves to Assumptions with the reason
+unmet="$(section "Acceptance criteria" | grep -E '^[[:space:]]*[-*][[:space:]]+\[[[:space:]]\]' || true)"
+[ -z "$unmet" ] || bad "unchecked under '## Acceptance criteria' (meet it, or move it to Assumptions with the reason): $unmet"
 
 # --- ADRs added or superseded in range must be named under Decisions made
 decisions="$(section "Decisions made")"

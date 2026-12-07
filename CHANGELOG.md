@@ -16,5 +16,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - Manual test walk (`oversight.manualTest`, on by default): finish-task runs the manual test steps it can and reports what it saw, marking the steps that need a person.
 - Extra review lenses chosen at setup (`agents.reviewLenses`: `agy`, `cloudflare`): setup checks they are installed, and the review runs them without asking again, reading the choice from the base tree only.
 - Pick mode and `/mc-groundkeeper:add <piece>`: install only the pieces a repo needs (for example `entity-docs`: a guard that keeps `docs/database/` in step with the models, table docs and a sync test fitted to the repo). Blueprint field `pieces`; without it, the full setup as before.
+- Acceptance criteria: each task starts by writing checkable criteria to `TASK.md` in the git dir; the review reports unmet ones, finish-task ticks each with its evidence under `## Acceptance criteria`, and `pr-check` fails on an unchecked one.
 - Session orientation names only installed skills and files, and says when oversight is `auto`.
 - Project website in `docs/index.html` (English and Polish), served by GitHub Pages.
