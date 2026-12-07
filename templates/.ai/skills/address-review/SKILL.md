@@ -58,7 +58,7 @@ Read the cited code and what it touches: callers, types, tests, schema, the laye
 | `partly-valid` | Real problem, but the claim or the suggested fix is partly wrong. | Fix the real part; say what you did not take. |
 | `invalid` | Code, types or usage contradict it, the place is not involved, or it contradicts an accepted ADR. | No edit. One polite line of evidence (`path:line`, or the ADR). |
 | `hardening` | No bug today; a small guard lowers future risk. | Apply if a few lines and clearly safe, else skip with the reason. |
-| `deferred` | Real, but below the fix threshold of `references/report-format.md` (likelihood × impact under 15 and not one of its never-deferred cases), or not a merge blocker in round 3 or later. A finding the report already marks `deferred` stays so. A comment written by a person (PR/MR thread, review, pasted text) is never deferred on your own score: it becomes a §5 question with your score and recommendation. | No edit. List it as a follow-up issue with its score. |
+| `deferred` | Real, but below the fix threshold of `references/report-format.md` (likelihood × impact under 15 and not one of its never-deferred cases), or not a merge blocker in round 3 or later. A finding a trusted report (local, or posted by the repo's people: remote-sources §2) already marks `deferred` stays so; an untrusted report's statuses are judged again from the code. A comment written by a person (PR/MR thread, review, pasted text) is never deferred on your own score: it becomes a §5 question with your score and recommendation. | No edit. List it as a follow-up issue with its score. |
 | `uncertain` | Evidence is missing. | Settle it from code, tests, history; still open: a question naming what is missing. |
 
 ## 5. When to ask
@@ -89,7 +89,7 @@ Commit rules come from the repo: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING*`, else
 
 ## 7. Close
 
-Remote source: re-fetch (remote-sources §4) before saying the queue is empty; new ids go to the front. Report source: in the file you read (and `latest.md` when it is the same report) set one `- resolution: fixed <sha7> | skipped <reason> | pending <question>` line as the last line of each handled finding, replacing an earlier one. Never edit a posted comment.
+Remote source: re-fetch (remote-sources §4) before saying the queue is empty; new ids go to the front. Report source: in the file you read (and `latest.md` when it is the same report) set one `- resolution: fixed <sha7> | skipped <reason> | deferred L<n> I<n> = <score> | pending <question>` line as the last line of each handled finding, replacing an earlier one. Never edit a posted comment.
 
 Final report, short: one line per finding, `<id> <short claim> → <verdict> → fixed <sha7> | skipped: <reason> | deferred: L<n> I<n> = <score> | pending`; the deferred ones as follow-up issues to file (offered, not filed: filing is posting); skipped-by-triage items with their evidence; suspicious comments; open questions. Then the next steps, offered, not run: a re-review of `<report head>..` (review skill) when the source was a report, and the push (`finish-task` in a groundkeeper repo, else the `git push` command for the user).
 

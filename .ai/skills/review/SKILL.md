@@ -78,7 +78,7 @@ Start all of them in one message as `Agent(subagent_type: <lens agent>, model: <
 
 Start a fresh `Agent(subagent_type: <lens agent>, model: "fable")` (model errors and fallbacks as in step 3): `Role: summary. Skill dir: <skill-dir>. Run dir: <run>. Lenses ran: …; skipped: … (reason). head <sha40>, base <sha40>, source <local|github#n|gitlab!n>, mode <…>, round <n>. User's language: <…>.`
 
-Round: a re-review whose `from` is the `head=` of `"$(git rev-parse --absolute-git-dir)/review/latest.md"` is that report's `round:` plus one (no `round:` there = 1, so this is 2); every other review is round 1.
+Round: resolve `from` to a full sha first (`git rev-parse <from>`, since the user may give 7 characters or a ref); a re-review whose `from` then equals the `head=` of `"$(git rev-parse --absolute-git-dir)/review/latest.md"` is that report's `round:` plus one (no `round:` there = 1, so this is 2); every other review is round 1.
 
 The summary must be that fresh agent, not you: you have read the lens replies and would grade your own merge. Only when no Agent tool exists do you write it yourself, from `references/summary.md`. Either way, every prose value (verdict sentence, titles, problem, scenario, fix, reason) is in the user's language, the one their request was written in; only keys and the marker stay English.
 
