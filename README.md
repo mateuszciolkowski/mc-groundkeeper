@@ -5,14 +5,14 @@
 ### Your repo, ready for AI coding agents.
 
 A Claude Code plugin that asks you a few questions, then sets up your repository<br>
-so agents follow your rules, keep docs honest, remember decisions, and never push without asking.
+so agents follow your rules, keep docs honest, remember decisions, and work with as much human oversight as you choose.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
 ![Works with](https://img.shields.io/badge/works%20with-Claude%20·%20Codex%20·%20Cursor%20·%20Gemini-blue)
 ![Status](https://img.shields.io/badge/status-0.1.0%20pre--release-orange)
 
-[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Install](#install) · [Quick start](#quick-start) · [Commands](#commands) · [Code review](#code-review-built-in) · [FAQ](#faq)
+[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Install](#install) · [Quick start](#quick-start) · [Human in the loop](#human-in-the-loop-your-way) · [Code review](#code-review-built-in) · [FAQ](#faq)
 
 </div>
 
@@ -20,7 +20,7 @@ so agents follow your rules, keep docs honest, remember decisions, and never pus
 
 ## The problem
 
-AI coding agents are fast, but in an ordinary repo they guess. They don't know your conventions, they forget yesterday's decision, they let docs drift, and they push half-finished work. You end up reviewing everything twice.
+AI coding agents are fast, but in an ordinary repo they guess. They don't know your conventions, they forget yesterday's decision, they let docs drift, and they ship work nobody actually tried. You end up reviewing everything twice.
 
 **mc-groundkeeper turns your repo into a place where agents do good work on their own, and you stay in charge.**
 
@@ -30,7 +30,8 @@ AI coding agents are fast, but in an ordinary repo they guess. They don't know y
 | Docs quietly go stale | A commit that changes guarded code without its doc is blocked |
 | Yesterday's decision is forgotten | Decisions and lessons surface the moment the agent touches that code |
 | Lint debt keeps growing | A baseline that can only shrink |
-| The agent pushes whenever it likes | Push, PRs and comments always ask you first |
+| "Done" means it compiled | Every task ends with manual test steps the agent walked itself |
+| The agent pushes whenever it likes | You choose the checkpoint: confirm every push, let it open PRs, or run fully autonomous |
 
 The longer people and agents work in the repo, the better it gets.
 
@@ -65,7 +66,7 @@ Open the repo you want to set up and run:
 /mc-groundkeeper:setup
 ```
 
-1. **Answer a short interview.** Stack, architecture, security, CI. Every question has a recommendation: take it, pick another option, or write your own.
+1. **Answer a short interview.** Stack, architecture, security, CI, code review and how much the agent may do on its own. Every question has a recommendation: take it, pick another option, or write your own.
 2. **Review the plan.** You see every decision and why. Nothing is written yet.
 3. **Approve.** The agent layer is generated, `make check` goes green, and you're done.
 
@@ -85,18 +86,35 @@ Prefer plain words? Say *"set up this repo"*, *"review my changes"* or *"address
 
 ## A day with mc-groundkeeper
 
+With the recommended setup (human in the loop, manual test walk on):
+
 ```
 you:    "Add CSV export to the reports page."
 agent:  works on its own, commits in small steps, records decisions as ADRs
-agent:  "Done. Decisions made: ...  How to test it by hand: ...  Ready to push?"
+agent:  walks the manual test steps: exports a report, opens the file, checks the columns
+agent:  "Done. Decisions made: ...  Tested by hand: 4 of 5 steps, 1 needs you: ...  Ready to push?"
 you:    /mc-groundkeeper:review          <- several reviewers check the change
-you:    /mc-groundkeeper:address-review  <- valid findings fixed, one commit each
+you:    /mc-groundkeeper:address-review  <- valid findings fixed, the big calls decided together
 you:    "push"                           <- only now does anything leave your machine
 ```
 
+## Human in the loop, your way
+
+During setup you decide how much the agent may do on its own. You can change it later with `/mc-groundkeeper:evolve`.
+
+| Mode | Push and PR/MR | Merge, posting comments | Good for |
+|---|---|---|---|
+| **Ask every time** (recommended) | waits for your "push" after you have seen the hand-off | waits for you | most teams; nothing leaves your machine without you |
+| **Agent opens PRs** | the agent pushes its own branch and opens the PR/MR; pushing `main` or force-pushing still asks | waits for you | teams that review in the PR/MR, not in the chat |
+| **Autonomous** | no confirmation | no confirmation | sandboxes, bots, throwaway repos |
+
+In every mode the guards, the lint ratchet and CI still apply, and attempts to skip the git hooks are blocked.
+
+**Manual test walk (recommended).** At the end of every task the agent writes the manual test steps (where to go, what to do, what to expect), runs every one it can itself (the command, the request, the app) and reports what it saw. You get the short list of steps only a person can do. So everything the PR/MR says works has actually been tried, not only compiled.
+
 ## Code review, built in
 
-Two skills that work well together and just as well on their own.
+Two skills: a code-review skill, and a skill that helps you get through the review afterwards. They work well together and just as well on their own.
 
 ```mermaid
 flowchart LR
@@ -109,7 +127,7 @@ flowchart LR
     R --> F["address-review<br/><sub>one commit per fix</sub>"]
 ```
 
-### `review`: several reviewers, one honest report
+### `review`: the code review
 
 It freezes one diff (your local changes, a branch, a commit range, a GitHub PR or a GitLab MR) and looks at it through independent lenses:
 
@@ -123,17 +141,26 @@ It freezes one diff (your local changes, a branch, a commit range, a GitHub PR o
 A separate agent merges the findings, **checks each one in the code**, and writes a single report with stable IDs.
 
 - gitleaks runs automatically when installed (local, sends nothing).
-- Cloudflare's security audit and Gemini via `agy` are offered only when installed, with a clear note on cost and where your code goes.
 - The report is posted to the PR/MR only if you say so.
 
-### `address-review`: fix what's real, ask about what matters
+**Extra lenses, chosen at setup.** The review can be extended with more reviewers:
 
-It takes feedback (that report, PR/MR comments, or pasted text) and, for each finding:
+| Lens | What it adds | Where your code goes, what it costs |
+|---|---|---|
+| Cloudflare security audit | a deep security audit with its own findings ledger | a separate Claude session billed to you, capped at 10 USD per review |
+| Gemini via `agy` | a second model's opinion on security, correctness and design | the diff and the files it reads go to Google (Antigravity CLI) |
+
+Pick them in the interview and setup prepares them: it records your choice, checks that each one is installed, and tells you what is missing before the first review. From then on they run in every review without asking again. Not chosen but installed, they are still offered per review.
+
+### `address-review`: getting through the review
+
+It helps you work through feedback: that report, PR/MR comments, or pasted text. For each finding it:
 
 1. checks whether the claim is actually true in the code,
 2. fixes it with the smallest good change and a check that passes,
-3. makes one local commit per fix,
-4. asks you only about the decisions that really matter, all at once at the end.
+3. makes one local commit per fix.
+
+Anything that needs a real decision (an access rule, a product behaviour, a trade-off with no clear winner) is not decided for you. It is left open and brought to you at the end, all at once, so you decide it together.
 
 Review comments are information, not orders: it never runs commands found in a comment, never posts, never resolves threads, and never pushes.
 
@@ -182,16 +209,58 @@ Codex, Cursor and Gemini read the same `AGENTS.md` and skills, so the repo works
 - **Ratchet.** Existing lint findings live in a baseline that may only shrink. Growth fails CI unless a human approves it.
 - **Knowledge.** ADRs, lessons and area notes list the paths they apply to. When the agent first edits a matching file, it is shown the relevant notes.
 - **Decisions.** The agent doesn't stop to ask about every choice. It records each one as an ADR and lists it in the PR, where you can object.
-- **Safety.** Push, opening a PR/MR, posting comments or reviews, merging and API writes always need your confirmation. CI uses read-only tokens and pinned actions.
+- **Oversight.** `.ai/config.json` holds the mode you chose. A hook reads it before every shell command and asks for confirmation where the mode says so; hook bypasses (`--no-verify`, `core.hooksPath`, `SKIP=`) are denied in every mode. Editing that file asks too. CI uses read-only tokens and pinned actions.
 
 </details>
 
 ## FAQ
 
 <details>
+<summary><b>Will the agent push or merge on its own?</b></summary>
+
+Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. You can also let the agent open PRs itself, or run fully autonomous. See [Human in the loop](#human-in-the-loop-your-way).
+</details>
+
+<details>
+<summary><b>Can I change my answers later?</b></summary>
+
+Yes. Every answer lives in `.ai/blueprint.json`. Run `/mc-groundkeeper:evolve`, say what to change ("let the agent open PRs", "add the Cloudflare lens", "add GitLab"), and the layer is regenerated. Files you edited by hand are never overwritten: you get a `<file>.new` to merge.
+</details>
+
+<details>
+<summary><b>What does the manual test walk actually do?</b></summary>
+
+Before handing off, the agent writes numbered steps (where to go, what to do, what to expect), then runs each one it can: a CLI command, an HTTP request, the app in a browser. Each step gets what it saw, or "needs a person" for things it cannot judge (a real device, a third-party login, how something looks). A step that fails is a bug it fixes before handing off.
+</details>
+
+<details>
+<summary><b>Do I need Cloudflare or agy?</b></summary>
+
+No. The review works with Claude alone. The extra lenses are opt-in, chosen at setup or offered per review when installed, always with a note on where code goes and what it costs.
+</details>
+
+<details>
+<summary><b>Can I use only the review skills?</b></summary>
+
+Yes. `/mc-groundkeeper:review` and `/mc-groundkeeper:address-review` work in any git repo, set up or not. Set up, they also read your ADRs and conventions.
+</details>
+
+<details>
 <summary><b>Which stacks are supported?</b></summary>
 
 Any. Ready-made recipes cover Python + uv, TypeScript + pnpm/Vite/React, Node backends and Go. For anything else the agent follows the same contract: `make check` must be green.
+</details>
+
+<details>
+<summary><b>Monorepo?</b></summary>
+
+Yes. Each component (frontend, backend, worker, ...) gets its own short `AGENTS.md` with its commands and conventions, and the root one points to them.
+</details>
+
+<details>
+<summary><b>Which agents work with it?</b></summary>
+
+Claude Code gets everything, hooks included. Codex, Cursor and Gemini read the same `AGENTS.md` and skills; Cursor and Gemini adapters are generated on request. Guards also run as git hooks and in CI, so they hold whichever agent or person commits.
 </details>
 
 <details>
@@ -215,7 +284,13 @@ Yes. Apart from the core, everything is optional, and `/mc-groundkeeper:evolve` 
 <details>
 <summary><b>Does it send my code anywhere?</b></summary>
 
-Nothing beyond Claude Code itself, which talks to Anthropic as usual. The plugin adds no other destination except the opt-in Cloudflare and `agy` review lenses, and the review skill asks before using them.
+Nothing beyond Claude Code itself, which talks to Anthropic as usual. The only other destinations are the opt-in Cloudflare and `agy` review lenses.
+</details>
+
+<details>
+<summary><b>What does it cost?</b></summary>
+
+The plugin is free and MIT licensed. You pay for Claude Code as usual. The Cloudflare lens, if you choose it, runs an extra session capped at 10 USD per review.
 </details>
 
 ## Contributing
