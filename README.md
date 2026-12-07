@@ -13,7 +13,7 @@ Take the whole setup, or only the one piece your repo needs.
 ![Works with](https://img.shields.io/badge/works%20with-Claude%20·%20Codex%20·%20Cursor%20·%20Gemini-blue)
 ![Status](https://img.shields.io/badge/status-0.1.0%20pre--release-orange)
 
-[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Get started](#get-started) · [Quick start](#quick-start) · [Only what you need](#only-what-you-need) · [Human in the loop](#human-in-the-loop) · [Code review](#code-review-built-in) · [FAQ](#faq)
+[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Install](#install) · [Quick start](#quick-start) · [Only what you need](#only-what-you-need) · [Human in the loop](#human-in-the-loop) · [Code review](#code-review-built-in) · [FAQ](#faq)
 
 </div>
 
@@ -47,36 +47,21 @@ flowchart LR
 
 Works on a brand-new empty folder (you also get a working skeleton) and on a repo you already have (your application code is never touched).
 
-## Get started
+## Install
 
-There is nothing to install. You use mc-groundkeeper once, to set a repo up, and what it leaves behind works on its own. Clone it to a temp folder and start Claude Code with it, in the repo you want to set up:
-
-```
-git clone --depth 1 https://github.com/mateuszciolkowski/mc-groundkeeper.git /tmp/mc-groundkeeper
-claude --plugin-dir /tmp/mc-groundkeeper
-```
-
-`--plugin-dir` loads the plugin for that session only: no marketplace entry, nothing added to your settings. Delete the folder when you are done.
-
-- **Afterwards the repo needs no plugin.** The hooks need only bash and git, and the repo skills (`finish-task`, `capture-decision`, `evolve-repo`, ...) live in `.ai/skills/`.
-- **Changing the setup later** (`/mc-groundkeeper:evolve`, `/mc-groundkeeper:add`) needs the generator again: load the plugin the same way for that session.
-- **Another agent, or no plugin support?** Clone it and say: *"Follow `/tmp/mc-groundkeeper/skills/setup/SKILL.md`."* The skill finds the kit from its own path.
-
-**Requirements:** `git`, `bash`, `make` and `node` 18+.
-Reviewing or addressing a PR/MR also needs `jq` and `gh` (GitHub) or `glab` (GitLab), logged in.
-
-### Keep it installed (optional)
-
-Worth it when you set up repos often, or want `/mc-groundkeeper:review` and `/mc-groundkeeper:address-review` in every repo:
+In Claude Code:
 
 ```
 /plugin marketplace add mateuszciolkowski/mc-groundkeeper
 /plugin install mc-groundkeeper@mc-groundkeeper
 ```
 
+**Requirements:** `git`, `bash`, `make` and `node` 18+.
+Reviewing or addressing a PR/MR also needs `jq` and `gh` (GitHub) or `glab` (GitLab), logged in.
+
 ## Quick start
 
-In the session you started above, run:
+Open the repo you want to set up and run:
 
 ```
 /mc-groundkeeper:setup
@@ -257,12 +242,6 @@ Codex, Cursor and Gemini read the same `AGENTS.md` and skills, so the repo works
 </details>
 
 ## FAQ
-
-<details>
-<summary><b>Do I have to install the plugin?</b></summary>
-
-No. `claude --plugin-dir <a checkout>` loads it for one session, which is all a setup needs. The generated layer runs without the plugin. See [Get started](#get-started).
-</details>
 
 <details>
 <summary><b>Will the agent push or merge on its own?</b></summary>
