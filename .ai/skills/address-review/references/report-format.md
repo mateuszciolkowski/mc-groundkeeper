@@ -34,8 +34,8 @@ Counted over `status: confirmed` findings only:
 Review rounds stay short: a finding that would rarely happen and would hurt little is filed, not fixed. Every verified finding gets `risk: L<likelihood> I<impact> = <score>`, each from 1 to 10: likelihood is how often it would happen in real use, impact how bad it is when it does; the score is their product.
 
 - **Below 15** the finding is `deferred`: real, but the code stays as it is; it is listed as a follow-up issue.
-- **Never deferred:** impact 8 or more on anything that touches authentication or authorization, personal data, payments or deleted data (`flags` `auth`, `data-deletion`, `db-schema`, or area `security`); an unmet acceptance criterion.
-- **Round 3 and later** (see Re-review): only what blocks the merge stays `confirmed`, that is CRITICAL, HIGH and unmet acceptance criteria. Everything else is `deferred` with `reason: round <n>, not a merge blocker`.
+- **Never deferred,** whatever the score and the round: CRITICAL and HIGH; area `security` or `infra`, or flag `auth` (for these, likelihood is how easily an attacker can trigger it, not how often normal use does); impact 8 or more on personal data, payments or deleted data, whatever the area and flags; an unmet acceptance criterion.
+- **Round 3 and later** (see Re-review): only what blocks the merge stays `confirmed`, that is the never-deferred cases above. Every other finding is `deferred` with `reason: round <n>, not a merge blocker`.
 
 ## Layout
 

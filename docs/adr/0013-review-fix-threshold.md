@@ -13,7 +13,7 @@ The review runs four lenses, plus agy and Cloudflare when chosen. address-review
 
 ## Decision
 
-The review's summary scores every verified finding `risk: L<likelihood> I<impact> = <score>`, 1 to 10 each. Below 15 the finding is `deferred`: listed in the report as a follow-up issue, never in address-review's queue, and it does not change the verdict. Never deferred: impact 8 or more on authentication, authorization, personal data, payments or deleted data (flags `auth`, `data-deletion`, `db-schema`, area `security`), and an unmet acceptance criterion (ADR 0012). A re-review counts rounds in the report header; from round 3 only CRITICAL, HIGH and unmet criteria stay `confirmed`. Filing the issues is posting, so it needs the user's word.
+The review's summary scores every verified finding `risk: L<likelihood> I<impact> = <score>`, 1 to 10 each. Below 15 the finding is `deferred`: listed in the report as a follow-up issue, never in address-review's queue, and it does not change the verdict. Never deferred, in any round: CRITICAL and HIGH; security, infra and access findings (area `security` or `infra`, flag `auth`), whose likelihood means how easily an attacker triggers them; impact 8 or more on personal data, payments or deleted data; and an unmet acceptance criterion (ADR 0012). A re-review counts rounds in the report header; from round 3 only these stay `confirmed`. Filing the issues is posting, so it needs the user's word.
 
 ## Alternative considered
 
@@ -22,5 +22,5 @@ A threshold on severity alone (fix HIGH and above): severity mixes how bad and h
 ## Consequences
 
 - Reviews converge: fewer rounds, smaller PRs, and the minor findings are kept as issues instead of lost.
-- The score is a judgement by the summary agent; a wrong low score on a sensitive area is caught by the never-deferred list, not by the score.
+- The score is a judgement by the summary agent, so the things that must not slip (blockers, security, access) are kept out of it by category, not by the score.
 - **Guardrail:** the two copies of `report-format.md` (review and address-review) must stay identical; the generator snapshots pin both.

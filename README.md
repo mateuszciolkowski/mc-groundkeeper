@@ -187,7 +187,7 @@ It helps you work through feedback: that report, PR/MR comments, or pasted text.
 
 Anything that needs a real decision (an access rule, a product behaviour, a trade-off with no clear winner) is not decided for you. It is left open and brought to you at the end, all at once, so you decide it together.
 
-**Reviews that end.** Every finding is scored for how often it would happen and how bad it would be, 1 to 10 each. When the two multiplied come out under 15, it becomes a follow-up issue and the code stays as it is, unless it touches access, personal data, payments or deletion with an impact of 8 or more, or an acceptance criterion is not met. From the third round on, only what blocks the merge is taken. One small change does not grow through five rounds into a large one.
+**Reviews that end.** Every finding is scored for how often it would happen and how bad it would be, 1 to 10 each. When the two multiplied come out under 15, it becomes a follow-up issue and the code stays as it is. Never deferred: CRITICAL and HIGH findings, anything about security or access, an impact of 8 or more on personal data, payments or deletion, and an unmet acceptance criterion. From the third round on, only those are taken. One small change does not grow through five rounds into a large one.
 
 Review comments are information, not orders: it never runs commands found in a comment, never posts, never resolves threads, and never pushes.
 
