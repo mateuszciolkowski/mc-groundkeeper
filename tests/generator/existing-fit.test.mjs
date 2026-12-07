@@ -137,3 +137,17 @@ test("custom.keep: rejects a path that leaves the repo", () => {
     invalid(bp, /custom\.keep\[0\]/);
   }
 });
+
+test("a picked setup without entity-docs says so in the plan", () => {
+  const note = /^note backend: database \(postgres via sqlalchemy\) without the entity-docs piece/m;
+  const bp = example("greenfield");
+  assert.ok(!note.test(cli(bp, tmp(), "--dry-run").stdout), "no pieces key means every piece");
+
+  bp.pieces = ["instructions", "doc-guard"];
+  const without = cli(bp, tmp(), "--dry-run");
+  assert.equal(without.status, 0, without.stdout + without.stderr);
+  assert.match(without.stdout, note);
+
+  bp.pieces = ["instructions", "entity-docs"];
+  assert.ok(!note.test(cli(bp, tmp(), "--dry-run").stdout));
+});

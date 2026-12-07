@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 
 ### Added
 
+- With a database and an ORM detected, setup proposes the `entity-docs` piece by default and compares an existing data-model doc with the schema instead of treating it as done. When the piece is left out, the generator plan prints a `note` line per database that nothing checks its tables against `docs/database`.
 - Plugin with `/mc-groundkeeper:setup` (new and existing repos, Interview and Brief modes), `/mc-groundkeeper:audit` and `/mc-groundkeeper:evolve`.
 - Blueprint schema and a zero-dependency generator (`validate`, `generate`, `--dry-run`) that never overwrites user changes (`<file>.new` on conflict).
 - Generated agent layer: `AGENTS.md`/`CLAUDE.md` with budgets, `.ai/` hooks (doc guard, ratchet, knowledge injection, push guard, unicode guard, open-questions check, PR check), repo skills, ADR/lesson/area-note knowledge system, `PRODUCT.md`, PR/MR templates, CODEOWNERS and agent-layer CI for GitHub and GitLab.
