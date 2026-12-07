@@ -4,7 +4,7 @@ Source of truth for the agent layer. Agents and humans use the same scripts; Cla
 
 - `blueprint.json` — approved setup decisions; change it, then regenerate (the `evolve-repo` skill does both).
 - `manifest.json` — hashes of generated files, so the generator never overwrites your edits. Files marked `seed` (ADR, lessons and areas indexes, `docs/open-questions.md`, `PRODUCT.md`) are created once and then belong to you and the skills.
-- `config.json` — where the agent-facing docs live and in which order to read them.
+- `config.json` — where the agent-facing docs live and in which order to read them; `oversight` (who confirms push, PR/MR and merge; whether finish-task walks the manual test steps) and `review.lenses` (extra review lenses chosen at setup). Change them through the blueprint and `/mc-groundkeeper:evolve`.
 - `guards.txt` — co-change rules (`<glob> -> <doc>`), enforced by `hooks/doc-guard.sh`.
 - `baseline/` — ratchet baselines; they only shrink.
 - `hooks/` — the scripts (bash + git only).

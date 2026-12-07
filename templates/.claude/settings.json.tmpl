@@ -1,10 +1,10 @@
 {
   "permissions": {
     "ask": [
-      "Bash(git push *)",
+{{#if has.remoteAsk}}      "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(glab mr create *)",
-      "Bash(gh pr merge *)",
+{{/if}}{{#if has.remoteGuarded}}      "Bash(gh pr merge *)",
       "Bash(glab mr merge *)",
       "Bash(gh pr edit * --add-label *)",
       "Bash(glab mr update * --label *)",
@@ -14,6 +14,10 @@
       "Bash(gh api * -F *)",
       "Bash(glab api * -X *)",
       "Bash(glab api * --method *)",
+{{/if}}      "Edit(.ai/config.json)",
+      "Write(.ai/config.json)",
+      "Edit(.ai/blueprint.json)",
+      "Write(.ai/blueprint.json)",
       "Edit(.github/workflows/**)",
       "Edit(.gitlab-ci.yml)",
       "Edit(.gitlab/ci/**)"

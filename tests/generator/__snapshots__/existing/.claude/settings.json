@@ -14,6 +14,10 @@
       "Bash(gh api * -F *)",
       "Bash(glab api * -X *)",
       "Bash(glab api * --method *)",
+      "Edit(.ai/config.json)",
+      "Write(.ai/config.json)",
+      "Edit(.ai/blueprint.json)",
+      "Write(.ai/blueprint.json)",
       "Edit(.github/workflows/**)",
       "Edit(.gitlab-ci.yml)",
       "Edit(.gitlab/ci/**)"

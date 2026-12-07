@@ -38,6 +38,7 @@ How the kit is built. Decisions behind it: [`adr/`](adr/README.md).
 | `tests/scripts/` | bash tests for the hook scripts |
 | `tests/skills/`, `tests/recipes/`, `tests/plugin/` | lints and checks for skills, recipes and the plugin manifest; `tests/skills/<skill>/evals.json` hold the skill evals |
 | `tests/e2e/` | greenfield and existing-repo flows end to end |
+| `docs/index.html` | the project website (GitHub Pages from `/docs`, `docs/.nojekyll` turns Jekyll off), English and Polish in one file |
 
 ## Generator rules
 

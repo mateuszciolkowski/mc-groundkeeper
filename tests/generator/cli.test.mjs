@@ -206,7 +206,7 @@ test("settings.json: valid JSON, permissions, no forbidden keys, conditional hoo
     const bp = loadBlueprint(example(name));
     const out = (b) => buildOutputs(b, path.join(ROOT, "templates")).find((o) => o.dest === ".claude/settings.json");
     const s = JSON.parse(out(bp).content);
-    assert.deepEqual(s.permissions.ask, ["Bash(git push *)", "Bash(gh pr create *)", "Bash(glab mr create *)", "Bash(gh pr merge *)", "Bash(glab mr merge *)", "Bash(gh pr edit * --add-label *)", "Bash(glab mr update * --label *)", "Bash(gh api * -X *)", "Bash(gh api * --method *)", "Bash(gh api * -f *)", "Bash(gh api * -F *)", "Bash(glab api * -X *)", "Bash(glab api * --method *)", "Edit(.github/workflows/**)", "Edit(.gitlab-ci.yml)", "Edit(.gitlab/ci/**)"]);
+    assert.deepEqual(s.permissions.ask, ["Bash(git push *)", "Bash(gh pr create *)", "Bash(glab mr create *)", "Bash(gh pr merge *)", "Bash(glab mr merge *)", "Bash(gh pr edit * --add-label *)", "Bash(glab mr update * --label *)", "Bash(gh api * -X *)", "Bash(gh api * --method *)", "Bash(gh api * -f *)", "Bash(gh api * -F *)", "Bash(glab api * -X *)", "Bash(glab api * --method *)", "Edit(.ai/config.json)", "Write(.ai/config.json)", "Edit(.ai/blueprint.json)", "Write(.ai/blueprint.json)", "Edit(.github/workflows/**)", "Edit(.gitlab-ci.yml)", "Edit(.gitlab/ci/**)"]);
     assert.deepEqual(s.permissions.deny, ["Read(./.env*)", "Read(./secrets/**)", "Read(./**/*.pem)"]);
     for (const k of ["enableAllProjectMcpServers", "enabledMcpjsonServers", "env", "apiKeyHelper"]) assert.ok(!(k in s), k);
     assert.notEqual(s.permissions.defaultMode, "bypassPermissions");
@@ -223,6 +223,34 @@ test("settings.json: valid JSON, permissions, no forbidden keys, conditional hoo
     flip.components.forEach((x) => (x.security = { ...x.security, deps: false }));
     assert.equal(cmds(JSON.parse(out(flip).content)).includes("dependency-scan"), false, `${name} without scanner`);
   }
+});
+
+test("oversight: remote mode shapes permissions, config, AGENTS.md and CLAUDE.md", () => {
+  const render = (remote, manualTest, lenses) => {
+    const bp = loadBlueprint(example("greenfield"));
+    bp.oversight = { remote, manualTest };
+    bp.agents.reviewLenses = lenses;
+    return Object.fromEntries(buildOutputs(bp, path.join(ROOT, "templates")).filter((o) => !o.symlink).map((o) => [o.dest, String(o.content)]));
+  };
+  const asks = (f) => JSON.parse(f[".claude/settings.json"]).permissions.ask;
+  const ask = render("ask", true, []);
+  assert.ok(asks(ask).includes("Bash(git push *)") && asks(ask).includes("Bash(gh pr merge *)"));
+  assert.deepEqual(JSON.parse(ask[".ai/config.json"]).oversight, { remote: "ask", manualTest: true });
+  assert.match(ask["AGENTS.md"], /Push, opening a PR\/MR, posting comments or reviews and merging need the user's explicit confirmation/);
+  assert.match(ask["AGENTS.md"], /walk the manual test steps yourself/);
+  assert.match(ask["CLAUDE.md"], /push and PR\/MR creation ask first/);
+  const pr = render("pr", true, ["agy", "cloudflare"]);
+  assert.ok(!asks(pr).includes("Bash(git push *)") && !asks(pr).includes("Bash(gh pr create *)"));
+  assert.ok(asks(pr).includes("Bash(gh pr merge *)"));
+  assert.deepEqual(JSON.parse(pr[".ai/config.json"]).review, { lenses: ["agy", "cloudflare"] });
+  assert.match(pr["AGENTS.md"], /You may push your own branch and open a PR\/MR yourself/);
+  assert.doesNotMatch(pr["AGENTS.md"], /Push, opening a PR\/MR/);
+  const auto = render("auto", false, []);
+  assert.deepEqual(asks(auto), ["Edit(.ai/config.json)", "Write(.ai/config.json)", "Edit(.ai/blueprint.json)", "Write(.ai/blueprint.json)", "Edit(.github/workflows/**)", "Edit(.gitlab-ci.yml)", "Edit(.gitlab/ci/**)"]);
+  assert.match(auto["AGENTS.md"], /without asking; guards, the ratchet and CI still apply/);
+  assert.doesNotMatch(auto["AGENTS.md"], /manual test steps/);
+  assert.match(auto["CLAUDE.md"], /remote actions run without asking/);
+  assert.deepEqual(JSON.parse(auto[".ai/config.json"]).oversight, { remote: "auto", manualTest: false });
 });
 
 test("PR/MR templates follow the platforms", () => {

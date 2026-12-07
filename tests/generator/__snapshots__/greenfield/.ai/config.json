@@ -10,6 +10,13 @@
     "skills": ".ai/skills",
     "knowledgeIndex": ".ai/knowledge-index.txt"
   },
+  "oversight": {
+    "remote": "ask",
+    "manualTest": true
+  },
+  "review": {
+    "lenses": []
+  },
   "readingOrder": [
     "AGENTS.md",
     "PRODUCT.md",

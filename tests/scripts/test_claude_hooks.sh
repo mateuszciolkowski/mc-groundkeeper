@@ -78,6 +78,34 @@ for c in "git config --unset core.hooksPath" "git config --global core.hooksPath
   hook push-guard.sh "$(bash_json "$c")"
   assert_contains "$out" '"permissionDecision":"deny"' "push-guard deny (hooksPath write): $c"
 done
+# oversight.remote = pr: feature branches and PR/MR creation pass; protected pushes, posting, merge ask
+printf '{\n  "version": 1,\n  "oversight": { "remote": "pr", "manualTest": true }\n}\n' > .ai/config.json
+git checkout -q -b feat/x
+for c in "git push" "git push -u origin feat/x" "gh pr create --fill" "glab mr create --fill" "git push origin feat/x && gh pr create --fill"; do
+  hook push-guard.sh "$(bash_json "$c")"
+  assert_eq "0:" "$rc:$out" "push-guard pr mode silent: $c"
+done
+for c in "git push origin main" "git push origin HEAD:main" "git push origin feat/x:master" "git push --force" "git push -f origin feat/x" "git push --force-with-lease" "git push origin +feat/x" "git push --delete origin feat/x" "git push --tags" "gh pr comment 1 -b x" "gh pr review 1 --approve" "glab mr note 3 -m x" "gh pr merge 1" "gh api -X POST repos/o/r/issues" "gh pr edit 1 --add-label ratchet-approved"; do
+  hook push-guard.sh "$(bash_json "$c")"
+  assert_contains "$out" '"permissionDecision":"ask"' "push-guard pr mode ask: $c"
+done
+git checkout -q main
+hook push-guard.sh "$(bash_json "git push")"
+assert_contains "$out" '"permissionDecision":"ask"' "push-guard pr mode ask: bare push on main"
+hook push-guard.sh "$(bash_json "git commit --no-verify -m x")"
+assert_contains "$out" '"permissionDecision":"deny"' "push-guard pr mode still denies hook bypass"
+# oversight.remote = auto: remote actions pass; ratchet label asks and hook bypass is denied
+printf '{\n  "version": 1,\n  "oversight": { "remote": "auto", "manualTest": false }\n}\n' > .ai/config.json
+for c in "git push origin main" "git push --force" "gh pr create --fill" "gh pr comment 1 -b x" "gh pr merge 1 --squash" "gh api -X POST repos/o/r/issues"; do
+  hook push-guard.sh "$(bash_json "$c")"
+  assert_eq "0:" "$rc:$out" "push-guard auto mode silent: $c"
+done
+hook push-guard.sh "$(bash_json "gh pr edit 1 --add-label ratchet-approved")"
+assert_contains "$out" '"permissionDecision":"ask"' "push-guard auto mode: ratchet label still asks"
+hook push-guard.sh "$(bash_json "git commit -n -m x")"
+assert_contains "$out" '"permissionDecision":"deny"' "push-guard auto mode still denies hook bypass"
+rm .ai/config.json
+git branch -q -D feat/x
 hook push-guard.sh '{"garbage":'
 assert_eq "0:" "$rc:$out" "push-guard malformed payload exits 0 silently"
 
