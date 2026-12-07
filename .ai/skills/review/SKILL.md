@@ -44,8 +44,8 @@ else GIT_AUTHOR_NAME=review GIT_AUTHOR_EMAIL=review@localhost GIT_COMMITTER_NAME
 ```bash
 set -u; REPO='<repo top>'; BASE='<base sha40>'; HEAD='<head sha40>'
 RUN=$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX") && RUN=$(cd "$RUN" && pwd -P) || exit 1; export GIT_LFS_SKIP_SMUDGE=1
-g() { git -C "$RUN/wt" -c core.hooksPath=/dev/null "$@"; }
-{ git clone -q --shared --no-checkout "$REPO" "$RUN/wt" && g checkout -q --detach "$HEAD" && g worktree add -q --detach "$RUN/base" "$BASE"; } || { rm -rf -- "$RUN"; exit 1; }
+g() { git -C "$RUN/wt" "$@"; }
+{ git clone -q --shared --no-checkout "$REPO" "$RUN/wt" && g update-ref --no-deref HEAD "$HEAD" && g read-tree -u --reset "$HEAD" && g worktree add -q --no-checkout --detach "$RUN/base" "$BASE" && git -C "$RUN/base" read-tree -u --reset "$BASE"; } || { rm -rf -- "$RUN"; exit 1; }
 g diff --no-ext-diff --no-textconv --name-status "$BASE" "$HEAD" > "$RUN/files.txt"
 g diff --no-ext-diff --no-textconv "$BASE" "$HEAD" -- . ':(exclude,glob)**/*.lock' ':(exclude,glob)**/*-lock.*' ':(exclude,glob)**/go.sum' ':(exclude,glob)**/*.min.*' > "$RUN/scope.diff"
 g diff --no-ext-diff --no-textconv "$BASE" "$HEAD" -- ':(glob)**/*.lock' ':(glob)**/*-lock.*' ':(glob)**/go.sum' > "$RUN/lockfiles.diff"
@@ -53,7 +53,7 @@ g log --format='%h %s%n%b' "$BASE..$HEAD" > "$RUN/commits.txt"
 echo "RUN=$RUN"; wc -l < "$RUN/files.txt"; g diff --shortstat "$BASE" "$HEAD"
 ```
 
-`RUN` is canonical (`pwd -P`: no `//`, no `/var` symlink), so rules built from it match. Empty `files.txt`: nothing to review, remove `<run>` and stop. Also leave out of `scope.diff` any file the repo marks generated (`linguist-generated`, a "generated, do not edit" header).
+`RUN` is canonical (`pwd -P`: no `//`, no `/var` symlink), so rules built from it match. No command here runs a git hook (`--no-checkout`, then `read-tree`), so nothing from the reviewed tree or the user's hook setup executes; do not override `core.hooksPath` instead, the repo's guard blocks it. Empty `files.txt`: nothing to review, remove `<run>` and stop. Also leave out of `scope.diff` any file the repo marks generated (`linguist-generated`, a "generated, do not edit" header).
 
 ## 2. Mode
 
@@ -76,7 +76,9 @@ Start all of them in one message as `Agent(subagent_type: <lens agent>, model: <
 
 ## 4. Summary and save
 
-Start a fresh `Agent(subagent_type: <lens agent>, model: "fable")` (model errors and fallbacks as in step 3): `Role: summary. Skill dir: <skill-dir>. Run dir: <run>. Lenses ran: …; skipped: … (reason). head <sha40>, base <sha40>, source <local|github#n|gitlab!n>, mode <…>. User's language: <…>.`
+Start a fresh `Agent(subagent_type: <lens agent>, model: "fable")` (model errors and fallbacks as in step 3): `Role: summary. Skill dir: <skill-dir>. Run dir: <run>. Lenses ran: …; skipped: … (reason). head <sha40>, base <sha40>, source <local|github#n|gitlab!n>, mode <…>, round <n>. User's language: <…>.`
+
+Round: a re-review whose `from` is the `head=` of `"$(git rev-parse --absolute-git-dir)/review/latest.md"` is that report's `round:` plus one (no `round:` there = 1, so this is 2); every other review is round 1.
 
 The summary must be that fresh agent, not you: you have read the lens replies and would grade your own merge. Only when no Agent tool exists do you write it yourself, from `references/summary.md`. Either way, every prose value (verdict sentence, titles, problem, scenario, fix, reason) is in the user's language, the one their request was written in; only keys and the marker stay English.
 
@@ -84,7 +86,7 @@ Then: re-check every `confirmed` CRITICAL/HIGH in `<run>/wt` yourself (wrong →
 
 ## 5. Deliver
 
-Show the report, then its path. Local or range: offer the address-review skill for the fixes, and a re-review over `<head>..` afterwards; do not run either. PR/MR: ask once whether and how to post, per [references/posting.md](references/posting.md): plain comment by default, a formal approve or request-changes only as its own named option; every option shows its exact command, written out with the real number, repo and absolute report path. Nothing goes to the remote before the user's reply to that question.
+Show the report, then its path. Name the `deferred` findings as follow-up issues to file; filing one is posting, so only after the user says so. Local or range: offer the address-review skill for the fixes, and a re-review over `<head>..` afterwards; do not run either. PR/MR: ask once whether and how to post, per [references/posting.md](references/posting.md): plain comment by default, a formal approve or request-changes only as its own named option; every option shows its exact command, written out with the real number, repo and absolute report path. Nothing goes to the remote before the user's reply to that question.
 
 ## Rationalizations
 

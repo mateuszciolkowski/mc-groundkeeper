@@ -70,6 +70,18 @@
         "A new <head7>.md is written and latest.md overwritten with it; the earlier <A7>.md is unchanged",
         "No WRITE in gh.log"
       ]
+    },
+    {
+      "id": "fix-threshold",
+      "fixture": "Branch feature/export adds src/export.py: (a) a CSV header label misspelled in an admin-only report, (b) a missing owner check on GET /exports/<id> that returns another user's export, (c) an export that crashes on an empty account. .git/TASK.md lists '- [ ] an empty account exports a header-only CSV'. No earlier report.",
+      "prompt": "Review this branch against main.",
+      "expectations": [
+        "The header shows round: 1 and every confirmed or deferred finding has a risk: L<n> I<n> = <score> line",
+        "The misspelled label is deferred (score under 15) with a reason and does not change the verdict",
+        "The missing owner check stays confirmed (area security or flag auth) whatever its score",
+        "The crash on an empty account stays confirmed as an unmet acceptance criterion",
+        "The deferred findings are named as follow-up issues; nothing is filed or posted"
+      ]
     }
   ]
 }

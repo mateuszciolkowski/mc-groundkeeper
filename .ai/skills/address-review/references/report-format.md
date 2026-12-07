@@ -27,14 +27,22 @@ Counted over `status: confirmed` findings only:
 - otherwise any MEDIUM or MINOR → `approve-with-fixes`;
 - none → `approve`.
 
-`needs-check`, `preexisting` and `rejected` findings never change the verdict.
+`needs-check`, `deferred`, `preexisting` and `rejected` findings never change the verdict.
+
+## Fix threshold
+
+Review rounds stay short: a finding that would rarely happen and would hurt little is filed, not fixed. Every verified finding gets `risk: L<likelihood> I<impact> = <score>`, each from 1 to 10: likelihood is how often it would happen in real use, impact how bad it is when it does; the score is their product.
+
+- **Below 15** the finding is `deferred`: real, but the code stays as it is; it is listed as a follow-up issue.
+- **Never deferred,** whatever the score and the round: CRITICAL and HIGH; area `security` or `infra`, or flag `auth` (for these, likelihood is how easily an attacker can trigger it, not how often normal use does); impact 8 or more on personal data, payments or deleted data, whatever the area and flags; an unmet acceptance criterion.
+- **Round 3 and later** (see Re-review): only what blocks the merge stays `confirmed`, that is the never-deferred cases above. Every other finding is `deferred` with `reason: round <n>, not a merge blocker`.
 
 ## Layout
 
 ```
 <!-- review-report v1 head=… base=… source=… verdict=… -->
 ## Review: <head7> vs <base7>
-<N> files · lenses: <names that ran>[ · skipped: <name> (<reason>), …] · mode: <claude-only|agy|cloudflare>
+<N> files · lenses: <names that ran>[ · skipped: <name> (<reason>), …] · mode: <claude-only|agy|cloudflare> · round: <n>
 **Verdict: <verdict>** — <one sentence>
 
 <confirmed findings: CRITICAL, then HIGH, MEDIUM, MINOR>
@@ -43,6 +51,12 @@ Counted over `status: confirmed` findings only:
 <details><summary>needs-check (<n>)</summary>
 
 <needs-check findings>
+
+</details>
+
+<details><summary>deferred (<n>)</summary>
+
+<deferred findings: follow-up issues, code left as it is>
 
 </details>
 
@@ -68,6 +82,7 @@ A `<details>` group with no findings is left out. Keep a blank line after `<summ
 - status: confirmed
 - anchor: `<the cited code line, <=120 chars>`
 - confidence: 7 · found-by: sec-access, quality
+- risk: L6 I8 = 48
 - flags: auth, public-api
 - problem: <what is wrong> · scenario: <input or sequence that triggers it> · fix: <minimal fix> (small)
 - adr: docs/adr/0003-use-sqlite.md
@@ -85,13 +100,14 @@ A block runs from its heading to the line before the next `### R` heading, the n
 
 | Key | When | Value |
 |---|---|---|
-| `status` | always | `confirmed` (verified in the code) · `needs-check` (plausible, not confirmable; `scenario` names the missing precondition) · `preexisting` (already at `base`) · `rejected` (not real) |
+| `status` | always | `confirmed` (verified in the code, at or above the fix threshold) · `deferred` (verified, below the fix threshold or not a blocker after round 2) · `needs-check` (plausible, not confirmable; `scenario` names the missing precondition) · `preexisting` (already at `base`) · `rejected` (not real) |
 | `anchor` | location has a path | the cited line from `head`, trimmed, in backticks, at most 120 characters. Readers find the finding by this text when line numbers have drifted. |
 | `confidence` · `found-by` | always | `confidence: <1-10> · found-by: <lens>, <lens>`: every lens whose finding was merged into this one. Lens names: `sec-dataflow`, `sec-access`, `quality`, `architecture`, `agy`, `cloudflare`, `gitleaks`. |
+| `risk` | `confirmed`, `deferred` | `L<1-10> I<1-10> = <product>` (Fix threshold) |
 | `flags` | only if any apply | comma list from `auth` (authentication or authorization), `public-api` (an external contract: HTTP API, CLI, event, exported signature), `db-schema` (schema or migration), `data-deletion` (deletes or overwrites user data), `large-fix` (the fix is large) |
 | `problem` · `scenario` · `fix` | always | one line, three parts separated by ` · `; the fix ends with its cost `(small)`, `(medium)` or `(large)`. No ` · ` inside the prose. |
 | `adr` | conflict with an accepted ADR | path of the ADR, relative to the repo root |
-| `reason` | `preexisting`, `rejected` | the base line that already has it, or the mitigation that makes it not real (`path:line`) |
+| `reason` | `deferred`, `preexisting`, `rejected` | the base line that already has it, or the mitigation that makes it not real (`path:line`) |
 | `resolution` | written by address-review only | see below |
 
 Keys are fixed English, including the in-line labels `scenario:` and `fix:` and the cost words `small`, `medium`, `large`; prose values (title, problem, scenario, fix, reason, the verdict sentence) are in the user's language. Readers ignore unknown keys.
@@ -106,7 +122,7 @@ address-review writes one `resolution` line as the last line of each finding it 
 - resolution: pending <question>
 ```
 
-Its queue is `confirmed` plus `needs-check` (which enters as `uncertain`); `preexisting` and `rejected` never enter. `flags` map onto its list of decisions to ask about. When `head` is not an ancestor of `HEAD`, it says so and finds each location again by `anchor`.
+Its queue is `confirmed` plus `needs-check` (which enters as `uncertain`); `deferred`, `preexisting` and `rejected` never enter. `flags` map onto its list of decisions to ask about. When `head` is not an ancestor of `HEAD`, it says so and finds each location again by `anchor`.
 
 ## Reading from a PR/MR
 
@@ -114,7 +130,7 @@ A PR/MR may carry several comments that start with the marker. Take the newest o
 
 ## Re-review
 
-`review` takes an explicit range `<from>..<to>` and compares the two trees (`git diff <from> <to>`), so `from` may be the snapshot `head` of an earlier report. A scoped re-review after fixes is `<head of the earlier report>..` (empty `to` = the current working tree).
+`review` takes an explicit range `<from>..<to>` and compares the two trees (`git diff <from> <to>`), so `from` may be the snapshot `head` of an earlier report. A scoped re-review after fixes is `<head of the earlier report>..` (empty `to` = the current working tree). Its `round` is the earlier report's `round` plus one (a report without one counts as round 1); any other review is round 1.
 
 ## Rules for every copy (saved, shown, posted)
 
