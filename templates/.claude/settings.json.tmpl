@@ -1,7 +1,7 @@
 {
   "permissions": {
     "ask": [
-{{#if has.remoteAsk}}      "Bash(git push *)",
+{{#if has.askRemote}}      "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(glab mr create *)",
       "Bash(gh pr merge *)",
@@ -29,42 +29,6 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/session-start.sh\"" }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/push-guard.sh\"" },
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/commit-guard.sh\"" }
-        ]
-      }{{#if knowledge.enabled}},
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/knowledge-inject.sh\"" }
-        ]
-      }{{/if}}
-    ],
-{{#if has.securityDeps}}    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/dependency-scan.sh\"" }
-        ]
-      }
-    ],
-{{/if}}    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PROJECT_DIR}/.ai/hooks/stop-check.sh\"" }
-        ]
-      }
-    ]
+{{hooksBlock}}
   }
 }

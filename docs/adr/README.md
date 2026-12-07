@@ -20,5 +20,6 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 0008 | [Knowledge docs are seed-once; an existing CODEOWNERS wins](0008-seed-once-and-codeowners.md) |
 | 0009 | [The project is named mc-groundkeeper](0009-project-name.md) |
 | 0010 | [Human in the loop is a setup choice, "ask" stays the default](0010-configurable-oversight.md) |
+| 0011 | [The agent layer can be installed one piece at a time](0011-pieces.md) |
 
-Next free number: 0011
+Next free number: 0012

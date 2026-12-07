@@ -5,15 +5,15 @@
 ### Your repo, ready for AI coding agents.
 
 A Claude Code plugin that turns a short interview into a repository agents can work in well:<br>
-clear rules, docs that stay current, decisions that are remembered, changes tested before hand-off,<br>
-and a human sign-off wherever the team wants one.
+clear rules, docs that stay current, decisions that are remembered and changes tested before hand-off.<br>
+Take the whole setup, or only the one piece your repo needs.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2)
 ![Works with](https://img.shields.io/badge/works%20with-Claude%20·%20Codex%20·%20Cursor%20·%20Gemini-blue)
 ![Status](https://img.shields.io/badge/status-0.1.0%20pre--release-orange)
 
-[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Install](#install) · [Quick start](#quick-start) · [Human in the loop](#human-in-the-loop-your-way) · [Code review](#code-review-built-in) · [FAQ](#faq)
+[Website](https://mateuszciolkowski.github.io/mc-groundkeeper/) · [Install](#install) · [Quick start](#quick-start) · [Only what you need](#only-what-you-need) · [Human in the loop](#human-in-the-loop) · [Code review](#code-review-built-in) · [FAQ](#faq)
 
 </div>
 
@@ -73,11 +73,34 @@ Open the repo you want to set up and run:
 
 From then on, work with your agent as usual. The repo does the remembering.
 
+## Only what you need
+
+The full setup is a set of pieces, and each one can be installed on its own, fitted to the code that is already there:
+
+```
+/mc-groundkeeper:add entity-docs
+```
+
+| Piece | What it gives you |
+|---|---|
+| `instructions` | `AGENTS.md` / `CLAUDE.md` written from your answers, per-component guides |
+| `doc-guard` | a commit that changes guarded code without its doc is blocked |
+| `entity-docs` | `docs/database/` kept in step with your models: one doc per table, a sync test, and the doc guard on the models and migrations |
+| `knowledge` | ADRs, lessons, area notes and open questions, shown to the agent when it touches matching code |
+| `ratchet` | lint and type findings frozen in a baseline that can only shrink |
+| `commit-checks` | Conventional Commits and invisible-unicode checks |
+| `push-guard` | confirmation before push, PR/MR, comments and merge |
+| `finish-task` | a hand-off with tested manual steps and a checked PR/MR description |
+| `ci` | the same checks in GitHub Actions or GitLab CI |
+
+Picking `entity-docs` in a repo with SQLAlchemy models, for example, reads the models that exist today, writes a doc for every table and column, adds a test that fails when a column has no doc, and guards `app/models/**` and `migrations/**`. Nothing else is added: no `AGENTS.md`, no CI, no ADRs. Add more pieces whenever you like; the full setup is simply all of them.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `/mc-groundkeeper:setup` | Interview, plan, then set up the repo |
+| `/mc-groundkeeper:add <piece>` | Add one piece only, fitted to the repo (e.g. `entity-docs`) |
 | `/mc-groundkeeper:audit` | Read-only health check with a "fix this first" list |
 | `/mc-groundkeeper:evolve` | Change the setup later: add GitLab, a component, a CI step |
 | `/mc-groundkeeper:review` | Thorough code review by several independent reviewers |
@@ -99,7 +122,7 @@ you:    /mc-groundkeeper:address-review  <- valid findings fixed, the big calls 
 you:    approve the hand-off             <- only then does anything leave the machine
 ```
 
-## Human in the loop, your way
+## Human in the loop
 
 During setup you decide how much the agent may do on its own. You can change it later with `/mc-groundkeeper:evolve`.
 
@@ -218,7 +241,7 @@ Codex, Cursor and Gemini read the same `AGENTS.md` and skills, so the repo works
 <details>
 <summary><b>Will the agent push or merge on its own?</b></summary>
 
-Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. The other mode, autonomous, lets the agent do all of that on its own. See [Human in the loop](#human-in-the-loop-your-way).
+Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. The other mode, autonomous, lets the agent do all of that on its own. See [Human in the loop](#human-in-the-loop).
 </details>
 
 <details>
@@ -243,6 +266,12 @@ No. The review works with Claude alone. The extra lenses are opt-in, chosen at s
 <summary><b>Can I use only the review skills?</b></summary>
 
 Yes. `/mc-groundkeeper:review` and `/mc-groundkeeper:address-review` work in any git repo, set up or not. Set up, they also read your ADRs and conventions.
+</details>
+
+<details>
+<summary><b>Can I install only one part, like the entity docs check?</b></summary>
+
+Yes. `/mc-groundkeeper:add entity-docs` installs only that piece, fitted to your models and test runner. See [Only what you need](#only-what-you-need).
 </details>
 
 <details>

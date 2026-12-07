@@ -5,26 +5,26 @@ PR_BODY ?=
 
 .PHONY:{{#each makeTargets}} {{this.name}}{{/each}}
 
-guard:
+{{#if has.p.docGuard}}guard:
 	bash .ai/hooks/doc-guard.sh --range $(BASE) HEAD
-	bash .ai/hooks/entrypoint-budget.sh
-
-ratchet:
+{{#if has.p.instructions}}	bash .ai/hooks/entrypoint-budget.sh
+{{/if}}
+{{/if}}{{#if has.p.ratchet}}ratchet:
 {{#each allRatchet}}	bash .ai/hooks/ratchet.sh check {{this.make}}
 {{/each}}
 ratchet-update:
 {{#each allRatchet}}	bash .ai/hooks/ratchet.sh update {{this.make}}
-{{/each}}{{#if knowledge.enabled}}
+{{/each}}{{/if}}{{#if knowledge.enabled}}
 knowledge:
 	bash .ai/hooks/knowledge-index.sh
-{{/if}}
+{{/if}}{{#if has.p.finishTask}}
 pr-check:
 	@test -n "$(PR_BODY)" || { echo "usage: make pr-check PR_BODY=<file> [BASE=<ref>]" >&2; exit 2; }
 	bash .ai/hooks/pr-check.sh "$(PR_BODY)" $(BASE) HEAD
-
+{{/if}}{{#if has.gitHooks}}
 hooks-install:
 	bash .ai/hooks/install-git-hooks.sh
-{{#if security}}
+{{/if}}{{#if security}}
 security:{{#each security}} {{this.name}}{{/each}}
 {{/if}}{{#each security}}
 {{this.name}}:

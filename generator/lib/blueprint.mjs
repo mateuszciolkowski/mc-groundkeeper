@@ -9,6 +9,9 @@ const FULL = [...STANDARD, "deps-bot", "release", "container-image"];
 
 export const CI_ITEMS = FULL;
 
+// Pieces of the agent layer. A blueprint without `pieces` gets all of them (the full setup).
+export const PIECES = ["instructions", "doc-guard", "entity-docs", "knowledge", "ratchet", "commit-checks", "push-guard", "finish-task", "ci"];
+
 // security.<kind> = a known tool name (mapped to an invocation that exits non-zero on findings,
 // per each tool's docs) or a full command containing a space (used verbatim).
 const UV_PIP_AUDIT = 'f="$(mktemp)" && uv export --frozen --format requirements-txt --no-hashes --no-emit-project -o "$f" >/dev/null && uvx pip-audit --no-deps --disable-pip -r "$f"; rc=$?; rm -f "$f"; exit $rc';
@@ -47,6 +50,9 @@ function semanticErrors(bp) {
       }
     }
   });
+  if ((bp.pieces || []).includes("entity-docs") && !bp.components.some((c) => c.db)) {
+    errors.push("pieces: entity-docs needs a component with db.engine (the database whose entities get docs)");
+  }
   const seen = new Set();
   ((bp.custom && bp.custom.makeTargets) || []).forEach((t, i) => {
     const at = `custom.makeTargets[${i}]`;
@@ -91,7 +97,11 @@ export function loadBlueprint(path) {
     errors.push("ci.items: is required when ci.package is custom");
   }
   if (errors.length) throw new BlueprintError(errors);
+  const pieces = new Set(bp.pieces || PIECES);
+  if (pieces.has("entity-docs")) pieces.add("doc-guard"); // entity docs are enforced by the doc guard
+  bp.pieces = PIECES.filter((p) => pieces.has(p));
   bp.knowledge = { enabled: true, ...bp.knowledge };
+  if (!pieces.has("knowledge")) bp.knowledge.enabled = false;
   bp.agents = { adapters: [], skills: [], reviewLenses: [], ...bp.agents };
   bp.oversight = { remote: "ask", manualTest: true, ...bp.oversight };
   bp.guards = { coChange: [], ...bp.guards };

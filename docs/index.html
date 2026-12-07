@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mc-groundkeeper</title>
-<meta name="description" content="A Claude Code plugin that sets up your repository for AI coding agents: rules, honest docs, remembered decisions, tested hand-offs and a human sign-off where the team wants one.">
+<meta name="description" content="A Claude Code plugin that sets up your repository for AI coding agents: rules, honest docs, remembered decisions, tested hand-offs, as a whole setup or one piece at a time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -144,6 +144,10 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);fl
 .mode dt{color:var(--mut)}
 .mode dd{margin:0}
 .mode p{color:var(--mut);font-size:15px}
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px}
+.pieces .lens code{font-size:13px}
+@media(max-width:900px){.pieces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pieces{grid-template-columns:1fr}}
 .walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:48px;align-items:start}
 .walk p{color:var(--mut);margin-top:12px}
 .always{margin-top:28px;padding:16px 20px;border-left:3px solid light-dark(var(--pitch),var(--lime));background:var(--card)}
@@ -195,6 +199,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <div class="links">
       <a href="#problem"><span class="en">Why</span><span class="pl">Dlaczego</span></a>
       <a href="#how"><span class="en">How it works</span><span class="pl">Jak to działa</span></a>
+      <a href="#pieces"><span class="en">Pieces</span><span class="pl">Elementy</span></a>
       <a href="#oversight"><span class="en">Human in the loop</span><span class="pl">Człowiek w pętli</span></a>
       <a href="#review">Review</a>
       <a href="#install"><span class="en">Install</span><span class="pl">Instalacja</span></a>
@@ -222,8 +227,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <h1><span class="en">Your repo, ready for AI coding agents.</span><span class="pl">Twoje repo, gotowe na agentów AI.</span></h1>
     <p class="lead">
-      <span class="en">A Claude Code plugin that turns a short interview into a repository agents can work in well: clear rules, docs that stay current, decisions that are remembered, changes tested before hand-off, and a human sign-off wherever the team wants one.</span>
-      <span class="pl">Plugin do Claude Code, który po krótkim wywiadzie przygotowuje repozytorium do dobrej pracy z agentami AI: jasne zasady, aktualna dokumentacja, zapamiętane decyzje, zmiany sprawdzone przed oddaniem i akceptacja człowieka tam, gdzie zespół jej potrzebuje.</span>
+      <span class="en">A Claude Code plugin that turns a short interview into a repository agents can work in well: clear rules, docs that stay current, decisions that are remembered and changes tested before hand-off. Take the whole setup, or only the one piece your repo needs.</span>
+      <span class="pl">Plugin do Claude Code, który po krótkim wywiadzie przygotowuje repozytorium do dobrej pracy z agentami AI: jasne zasady, aktualna dokumentacja, zapamiętane decyzje i zmiany sprawdzone przed oddaniem. Całość albo tylko ten jeden element, którego potrzebuje Twoje repo.</span>
     </p>
     <div class="cmd">
       <pre id="hero-cmd"><b>/plugin</b> marketplace add mateuszciolkowski/mc-groundkeeper
@@ -272,7 +277,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 
 <section class="band story" id="how">
   <div class="wrap">
-    <h2><span class="en">One setup, then every day goes like this.</span><span class="pl">Jedna konfiguracja, a potem każdy dzień wygląda tak.</span></h2>
+    <h2><span class="en">From the first interview to a tested hand-off.</span><span class="pl">Od pierwszego wywiadu do przetestowanej zmiany.</span></h2>
     <p class="lead"><span class="en">Scroll through it. Works on a brand-new empty folder (you also get a working skeleton) and on a repo you already have (your application code is never touched).</span><span class="pl">Przewiń. Działa na zupełnie pustym folderze (dostajesz też działający szkielet) i na istniejącym repo (kod aplikacji nigdy nie jest ruszany).</span></p>
 
     <div class="scrolly">
@@ -417,9 +422,44 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   </div>
 </section>
 
+<section class="band" id="pieces" style="background:light-dark(#eef3ea,#101c15)">
+  <div class="wrap">
+    <h2><span class="en">Only what you need.</span><span class="pl">Tylko to, czego potrzebujesz.</span></h2>
+    <p class="lead"><span class="en">The full setup is a set of pieces, and each one can be installed on its own, fitted to the code that is already there. Add more whenever you like.</span><span class="pl">Pełna konfiguracja to zestaw elementów, a każdy można zainstalować osobno, dopasowany do kodu, który już jest w repo. Kolejne dodasz, kiedy zechcesz.</span></p>
+    <div class="walk">
+      <div>
+        <h3><span class="en">Example: only the entity docs check</span><span class="pl">Przykład: tylko pilnowanie dokumentacji encji</span></h3>
+        <p><span class="en">In a repo with SQLAlchemy models, <code>entity-docs</code> reads the models that exist today, writes a doc for every table and column, adds a test that fails when a column has no doc, and guards the models and migrations. Nothing else is added: no <code>AGENTS.md</code>, no CI, no ADRs.</span><span class="pl">W repo z modelami SQLAlchemy <code>entity-docs</code> czyta istniejące modele, pisze dokument dla każdej tabeli i kolumny, dodaje test, który nie przejdzie, gdy kolumna nie ma opisu, i pilnuje modeli oraz migracji. Nic więcej nie dochodzi: bez <code>AGENTS.md</code>, bez CI, bez ADR-ów.</span></p>
+      </div>
+<pre class="tree2"><b>&gt; /mc-groundkeeper:add entity-docs</b>
+
+<b>+</b> .ai/guards.txt
+    app/models/** -&gt; docs/database
+    migrations/** -&gt; docs/database
+<b>+</b> .ai/hooks/  doc-guard, commit-guard
+<b>+</b> .ai/skills/database-docs/
+<b>+</b> docs/database/README.md   12 tables
+<b>+</b> docs/database/&lt;table&gt;.md  one per table
+<b>+</b> tests/test_database_docs.py
+  guard and test proven red once: <b>PASS</b></pre>
+    </div>
+    <div class="pieces">
+        <div class="lens"><b>instructions</b><span><span class="en"><code>AGENTS.md</code> / <code>CLAUDE.md</code> from your answers, per-component guides</span><span class="pl"><code>AGENTS.md</code> / <code>CLAUDE.md</code> z Twoich odpowiedzi, przewodniki per komponent</span></span></div>
+        <div class="lens"><b>doc-guard</b><span><span class="en">a commit that changes guarded code without its doc is blocked</span><span class="pl">commit zmieniający pilnowany kod bez jego dokumentacji jest blokowany</span></span></div>
+        <div class="lens"><b>entity-docs</b><span><span class="en"><code>docs/database/</code> in step with the models: a doc per table, a sync test, the guard on models and migrations</span><span class="pl"><code>docs/database/</code> zgodne z modelami: dokument na tabelę, test synchronizacji, guard na modelach i migracjach</span></span></div>
+        <div class="lens"><b>knowledge</b><span><span class="en">ADRs, lessons, area notes and open questions, shown when the agent touches matching code</span><span class="pl">ADR-y, lekcje, notatki obszarów i otwarte pytania, pokazywane, gdy agent dotyka pasującego kodu</span></span></div>
+        <div class="lens"><b>ratchet</b><span><span class="en">lint and type findings frozen in a baseline that can only shrink</span><span class="pl">uwagi lintera i typów zamrożone w baseline, który może tylko maleć</span></span></div>
+        <div class="lens"><b>commit-checks</b><span><span class="en">Conventional Commits and invisible-unicode checks</span><span class="pl">sprawdzanie Conventional Commits i niewidocznych znaków unicode</span></span></div>
+        <div class="lens"><b>push-guard</b><span><span class="en">confirmation before push, PR/MR, comments and merge</span><span class="pl">potwierdzenie przed pushem, PR/MR, komentarzami i merge</span></span></div>
+        <div class="lens"><b>finish-task</b><span><span class="en">a hand-off with tested manual steps and a checked PR/MR description</span><span class="pl">oddanie pracy z przetestowanymi krokami i sprawdzonym opisem PR/MR</span></span></div>
+        <div class="lens"><b>ci</b><span><span class="en">the same checks in GitHub Actions or GitLab CI</span><span class="pl">te same sprawdzenia w GitHub Actions albo GitLab CI</span></span></div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="oversight">
   <div class="wrap">
-    <h2><span class="en">Human in the loop, your way.</span><span class="pl">Człowiek w pętli, po Twojemu.</span></h2>
+    <h2><span class="en">Human in the loop.</span><span class="pl">Człowiek w pętli.</span></h2>
     <p class="lead"><span class="en">During setup you decide how much the agent may do on its own. Change it any time with <code>/mc-groundkeeper:evolve</code>.</span><span class="pl">Podczas konfiguracji decydujesz, ile agent może zrobić sam. Zmienisz to w każdej chwili przez <code>/mc-groundkeeper:evolve</code>.</span></p>
     <div class="modes">
       <div class="mode rec">
@@ -537,6 +577,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <thead><tr><th><span class="en">Command</span><span class="pl">Komenda</span></th><th><span class="en">What it does</span><span class="pl">Co robi</span></th></tr></thead>
         <tbody>
           <tr><td><code>/mc-groundkeeper:setup</code></td><td><span class="en">Interview, plan, then set up the repo</span><span class="pl">Wywiad, plan, potem konfiguracja repo</span></td></tr>
+          <tr><td><code>/mc-groundkeeper:add &lt;piece&gt;</code></td><td><span class="en">Add one piece only, fitted to the repo (e.g. <code>entity-docs</code>)</span><span class="pl">Dodanie jednego elementu, dopasowanego do repo (np. <code>entity-docs</code>)</span></td></tr>
           <tr><td><code>/mc-groundkeeper:audit</code></td><td><span class="en">Read-only health check with a "fix this first" list</span><span class="pl">Przegląd stanu tylko do odczytu z listą „popraw najpierw”</span></td></tr>
           <tr><td><code>/mc-groundkeeper:evolve</code></td><td><span class="en">Change the setup later: add GitLab, a component, a CI step</span><span class="pl">Zmiana konfiguracji później: GitLab, nowy komponent, krok w CI</span></td></tr>
           <tr><td><code>/mc-groundkeeper:review</code></td><td><span class="en">Thorough code review by several independent reviewers</span><span class="pl">Dokładne code review przez kilku niezależnych recenzentów</span></td></tr>
@@ -583,6 +624,10 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <details>
         <summary><span class="en">Will the agent push or merge on its own?</span><span class="pl">Czy agent sam zrobi push albo merge?</span></summary>
         <p><span class="en">Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. The other mode, autonomous, lets the agent do all of that on its own. See <a href="#oversight">Human in the loop</a>.</span><span class="pl">Tylko jeśli tak wybierzesz. Zalecany tryb pyta przed każdym pushem, PR/MR, komentarzem i merge. Drugi tryb, autonomiczny, pozwala agentowi robić to wszystko samemu. Zobacz <a href="#oversight">Człowiek w pętli</a>.</span></p>
+      </details>
+      <details>
+        <summary><span class="en">Can I install only one part, like the entity docs check?</span><span class="pl">Czy mogę zainstalować tylko jedną część, np. pilnowanie dokumentacji encji?</span></summary>
+        <p><span class="en">Yes. <code>/mc-groundkeeper:add entity-docs</code> installs only that piece, fitted to your models and test runner. See <a href="#pieces">Only what you need</a>.</span><span class="pl">Tak. <code>/mc-groundkeeper:add entity-docs</code> instaluje tylko ten element, dopasowany do Twoich modeli i test runnera. Zobacz <a href="#pieces">Tylko to, czego potrzebujesz</a>.</span></p>
       </details>
       <details>
         <summary><span class="en">Can I change my answers later?</span><span class="pl">Czy mogę później zmienić odpowiedzi?</span></summary>
