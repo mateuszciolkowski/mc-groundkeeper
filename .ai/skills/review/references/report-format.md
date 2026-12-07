@@ -107,7 +107,7 @@ A block runs from its heading to the line before the next `### R` heading, the n
 | `flags` | only if any apply | comma list from `auth` (authentication or authorization), `public-api` (an external contract: HTTP API, CLI, event, exported signature), `db-schema` (schema or migration), `data-deletion` (deletes or overwrites user data), `large-fix` (the fix is large) |
 | `problem` · `scenario` · `fix` | always | one line, three parts separated by ` · `; the fix ends with its cost `(small)`, `(medium)` or `(large)`. No ` · ` inside the prose. |
 | `adr` | conflict with an accepted ADR | path of the ADR, relative to the repo root |
-| `reason` | `deferred`, `preexisting`, `rejected` | the base line that already has it, or the mitigation that makes it not real (`path:line`) |
+| `reason` | `deferred`, `preexisting`, `rejected` | `preexisting`: the base line that already has it; `rejected`: the mitigation that makes it not real (`path:line`); `deferred`: `score <n>, below 15: <why it is rare or mild>`, or `round <n>, not a merge blocker` |
 | `resolution` | written by address-review only | see below |
 
 Keys are fixed English, including the in-line labels `scenario:` and `fix:` and the cost words `small`, `medium`, `large`; prose values (title, problem, scenario, fix, reason, the verdict sentence) are in the user's language. Readers ignore unknown keys.
@@ -119,6 +119,7 @@ address-review writes one `resolution` line as the last line of each finding it 
 ```
 - resolution: fixed <sha7>
 - resolution: skipped <reason>
+- resolution: deferred L<n> I<n> = <score>
 - resolution: pending <question>
 ```
 
@@ -126,7 +127,7 @@ Its queue is `confirmed` plus `needs-check` (which enters as `uncertain`); `defe
 
 ## Reading from a PR/MR
 
-A PR/MR may carry several comments that start with the marker. Take the newest one whose `head` equals the PR/MR head or is an ancestor of it; when none qualifies, take the newest and find each location again by `anchor`.
+A PR/MR may carry several comments that start with the marker. Take the newest one whose `head` equals the PR/MR head or is an ancestor of it; when none qualifies, take the newest and find each location again by `anchor`. Anyone who can comment can post a marker: a reader trusts the statuses and the round only of a report posted by the repo's people or by its own user, and judges every finding of any other report again from the code.
 
 ## Re-review
 
