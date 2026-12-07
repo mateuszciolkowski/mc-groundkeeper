@@ -9,9 +9,11 @@ The schema is `<plugin-root>/generator/schema/blueprint.schema.json`, and `$GEN 
 | `schemaVersion: 1`, `kitVersion` | kit (`0.1.0`) |
 | `mode` | `new` for greenfield, `existing` when code was there |
 | `project.name`, `.purpose`, `.owners[]` | round 1 (owners feed CODEOWNERS; at least one) |
+| `project.baseBranch` | the branch PRs/MRs target when it is not `main` (`dev`, `develop`). Sets `BASE` in `agent.mk` (`origin/<baseBranch>`) and adds the branch rule to `AGENTS.md`. Omit for `main` |
 | `platforms[]` | `github` and/or `gitlab` |
 | `taskRunner` | `{ "kind": "make" }`, or `{ "kind": "other", "delegate": "npm run" }` to keep an existing runner |
-| `components[]` | round 2: `name`, `path` (`.` for a single root component), `language`, `framework`, `packageManager`, `tools.{test,lint,typecheck,format}` (full commands, `""` when none), optional `db.{engine,orm}`, `security`, `dependencyPatterns`, `ratchet` |
+| `components[]` | round 2: `name`, `path` (`.` for a single root component), `language`, `framework`, `packageManager`, `tools.{test,lint,typecheck,format}` (full commands, `""` when none; optional `tools.build`), optional `db.{engine,orm}`, `security`, `dependencyPatterns`, `ratchet`, `conventions`. With `mode: existing` and make, the component guide lists a `make -C <path> <target>` line only for the tools that are set |
+| `components[].conventions[]` | one-line facts about the component that no tool config reveals (layering, runtime version, state pattern); appended to its `AGENTS.md` |
 | `components[].security.{deps,secrets,code}` | round 4: a known tool name (`deps`: pip-audit, npm-audit, pnpm-audit, govulncheck, cargo-audit, bundler-audit · `secrets`: gitleaks, trufflehog · `code`: semgrep), or any full command containing a space |
 | `components[].ratchet[]` | `{ name, command }`: a command printing `path:line[:col]: message` per finding (recipes have them). Required for an existing repo whose lint or typecheck fails today |
 | `components[].dependencyPatterns[]` | regexes for install commands (recipes), used by the dependency-scan hook |
@@ -30,6 +32,9 @@ The schema is `<plugin-root>/generator/schema/blueprint.schema.json`, and `$GEN 
 | `custom.makeTargets[]` | `{ name, command, description? }`: one-line command; name matches `^[a-z][a-z0-9-]*$` and is not a built-in agent target |
 | `custom.ciSteps[]` | `{ name, command }`: run in the agent-layer CI |
 | `custom.docs[]`, `custom.skills[]` | extra docs (`path`, `title`, `purpose`) and repo skills (`name`, `description`) |
+| `custom.rules[]` | project rules that hold for every task, one line each; rendered first under "Rules that are easy to break" in the root `AGENTS.md` (budget: 80 lines) |
+| `custom.hooks[]` | `{ event, matcher?, command, timeout?, description? }`: Claude Code hooks the repo already has or wants. Rendered into `.claude/settings.json`, in the kit's group for the same event and matcher or in a group of their own; `command` is used as written; `description` is listed in `CLAUDE.md` |
+| `custom.keep[]` | paths of generated files the repo keeps its own version of (`docs/README.md`). The generator reports them as `skipped` and never writes or proposes them |
 
 ## User-named tools
 

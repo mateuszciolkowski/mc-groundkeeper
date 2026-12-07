@@ -10,7 +10,8 @@
       "type": "object", "additionalProperties": false, "required": ["name", "purpose", "owners"],
       "properties": {
         "name": { "type": "string", "minLength": 1 }, "purpose": { "type": "string", "minLength": 1 },
-        "owners": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+        "owners": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "baseBranch": { "type": "string", "minLength": 1 }
       }
     },
     "platforms": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["github", "gitlab"] } },
@@ -37,7 +38,7 @@
             "type": "object", "additionalProperties": false, "required": ["test", "lint", "typecheck", "format"],
             "properties": {
               "test": { "type": "string" }, "lint": { "type": "string" },
-              "typecheck": { "type": "string" }, "format": { "type": "string" }
+              "typecheck": { "type": "string" }, "format": { "type": "string" }, "build": { "type": "string" }
             }
           },
           "security": {
@@ -45,6 +46,7 @@
             "properties": { "deps": { "type": "string" }, "secrets": { "type": "string" }, "code": { "type": "string" } }
           },
           "dependencyPatterns": { "type": "array", "items": { "type": "string" } },
+          "conventions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "ratchet": {
             "type": "array",
             "items": {
@@ -130,6 +132,18 @@
     "custom": {
       "type": "object", "additionalProperties": false,
       "properties": {
+        "rules": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["event", "command"],
+            "properties": {
+              "event": { "type": "string", "minLength": 1 }, "matcher": { "type": "string", "minLength": 1 },
+              "command": { "type": "string", "minLength": 1 }, "timeout": { "type": "integer" }, "description": { "type": "string" }
+            }
+          }
+        },
+        "keep": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "makeTargets": {
           "type": "array",
           "items": {

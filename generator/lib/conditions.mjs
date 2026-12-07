@@ -91,11 +91,27 @@ const TOOL_TARGETS = ["lint", "typecheck", "test", "build"];
 const ECOSYSTEMS = { uv: "uv", pip: "pip", poetry: "pip", pipenv: "pip", npm: "npm", pnpm: "npm", yarn: "npm", bun: "bun", go: "gomod", cargo: "cargo", bundler: "bundler", composer: "composer", maven: "maven", gradle: "gradle", nuget: "nuget", mix: "mix" };
 const LANG_ECOSYSTEMS = { python: "pip", typescript: "npm", javascript: "npm", go: "gomod", rust: "cargo", ruby: "bundler", php: "composer", elixir: "mix", java: "maven", kotlin: "gradle", csharp: "nuget" };
 
-// .claude/settings.json "hooks" body: events in order, each [matcher | null, scripts in .ai/hooks/].
+// .claude/settings.json "hooks" body: events in order, each [matcher | null, hooks]. A hook is a script
+// name in .ai/hooks/ (the kit's own) or { command, timeout? } (custom.hooks, used verbatim).
 function hooksBlock(events) {
-  const cmd = (f) => `          { "type": "command", "command": "bash \\"\${CLAUDE_PROJECT_DIR}/.ai/hooks/${f}\\"" }`;
-  const group = ([matcher, files]) => ["      {", ...(matcher ? [`        "matcher": "${matcher}",`] : []), '        "hooks": [', files.map(cmd).join(",\n"), "        ]", "      }"].join("\n");
+  const cmd = (h) => {
+    const command = typeof h === "string" ? `bash "\${CLAUDE_PROJECT_DIR}/.ai/hooks/${h}"` : h.command;
+    return `          { "type": "command", "command": ${JSON.stringify(command)}${h.timeout ? `, "timeout": ${h.timeout}` : ""} }`;
+  };
+  const group = ([matcher, hooks]) => ["      {", ...(matcher ? [`        "matcher": ${JSON.stringify(matcher)},`] : []), '        "hooks": [', hooks.map(cmd).join(",\n"), "        ]", "      }"].join("\n");
   return events.map(([name, groups]) => `    "${name}": [\n${groups.map(group).join(",\n")}\n    ]`).join(",\n");
+}
+
+// custom.hooks join the kit group with the same event and matcher, else open their own group (and event).
+function addCustomHooks(events, hooks) {
+  for (const h of hooks) {
+    let ev = events.find(([name]) => name === h.event);
+    if (!ev) events.push((ev = [h.event, []]));
+    let g = ev[1].find(([matcher]) => (matcher || null) === (h.matcher || null));
+    if (!g) ev[1].push((g = [h.matcher || null, []]));
+    g[1].push({ command: h.command, timeout: h.timeout });
+  }
+  return events;
 }
 
 export function buildContext(bp) {
@@ -128,13 +144,15 @@ export function buildContext(bp) {
   const prefix = (c) => (c.path === "." ? "" : c.path + "/");
   for (const c of components) {
     c.guards = c.path === "." ? [] : guardRules.filter((r) => r.glob.startsWith(prefix(c)));
+    // a new repo gets every target from its recipe; an existing one has only the targets it has a tool for
     c.commands = bp.taskRunner.kind === "make"
-      ? TOOL_TARGETS.map((t) => `make -C ${shWord(c.path)} ${t}`)
+      ? TOOL_TARGETS.filter((t) => bp.mode === "new" || c.tools[t]).map((t) => `make -C ${shWord(c.path)} ${t}`)
       : ["lint", "typecheck", "test"].filter((t) => c.tools[t]).map((t) => inDir(c.path, c.tools[t]));
     c.conventions = [
       ...(c.packageManager ? [`Packages: ${c.packageManager}`] : []),
       ...(c.db ? [`Database: ${c.db.engine}${c.db.orm ? ` via ${c.db.orm}` : ""}`] : []),
       ...["lint", "format", "typecheck", "test"].filter((t) => c.tools[t]).map((t) => `${t}: \`${c.tools[t]}\``),
+      ...(c.conventions || []),
     ];
   }
   const allRatchet = components.flatMap((c) => (c.ratchet || []).map((r) => ({ ...r, component: c.name, path: c.path })));
@@ -154,9 +172,11 @@ export function buildContext(bp) {
     ecosystem: ECOSYSTEMS[String(c.packageManager || "").toLowerCase()] || LANG_ECOSYSTEMS[String(c.language || "").toLowerCase()],
     directory: c.path === "." ? "/" : `/${c.path}`,
   }));
+  const baseBranch = bp.project.baseBranch || "main";
+  has.baseBranch = !!bp.project.baseBranch;
   const customTargets = bp.custom.makeTargets.map((t) => ({ ...t, make: mk(t.command), description: t.description || t.command }));
   const targets = [
-    ...(has.p.docGuard ? [{ name: "guard", description: `doc co-change rules since BASE (origin/main)${has.p.instructions ? " and entry-point budgets" : ""}` }] : []),
+    ...(has.p.docGuard ? [{ name: "guard", description: `doc co-change rules since BASE (origin/${baseBranch})${has.p.instructions ? " and entry-point budgets" : ""}` }] : []),
     ...(has.p.ratchet ? [{ name: "ratchet", description: "no new findings against .ai/baseline/" }, { name: "ratchet-update", description: "shrink baselines after fixing findings" }] : []),
     ...(bp.knowledge.enabled ? [{ name: "knowledge", description: "rebuild .ai/knowledge-index.txt" }] : []),
     ...(has.p.finishTask ? [{ name: "pr-check", description: "check a PR/MR body: make pr-check PR_BODY=<file>" }] : []),
@@ -173,6 +193,7 @@ export function buildContext(bp) {
     ["PostToolUse", has.securityDeps ? [["Bash", ["dependency-scan.sh"]]] : []],
     ["Stop", has.p.docGuard ? [[null, ["stop-check.sh"]]] : []],
   ].filter(([, groups]) => groups.length);
+  addCustomHooks(events, bp.custom.hooks);
   has.askRemote = has.remoteAsk && !!has.p.pushGuard;
   has.autoRemote = has.remoteAuto && !!has.p.pushGuard;
   has.manualWalk = has.manualTest && !!has.p.finishTask;
@@ -183,12 +204,15 @@ export function buildContext(bp) {
     ...(bp.knowledge.enabled ? ["editing a file injects its knowledge entries"] : []),
     ...(has.securityDeps ? ["dependency changes run `make security-deps`"] : []),
     ...(has.p.docGuard ? ["stopping is blocked while doc debt is uncommitted"] : []),
+    ...bp.custom.hooks.filter((h) => h.description).map((h) => h.description),
   ].join("; ") || "none";
   const productGlobs = guardRules.filter((r) => r.doc === "PRODUCT.md").map((r) => `\`${r.glob}\``).join(", ");
   const lf = (bp.product && bp.product.lookAndFeel) || {};
   return {
     ...bp,
     guardRules,
+    baseBranch,
+    customRules: bp.custom.rules,
     ciItems,
     has,
     isExisting: bp.mode === "existing",

@@ -43,6 +43,7 @@ export function buildOutputs(bp, templatesDir) {
     : [];
   const ctx = { ...buildContext(bp), skills: [...skills, ...bp.custom.skills.map((s) => s.name)].join(", ") };
   const outputs = [];
+  const keep = new Set(bp.custom.keep.map((k) => path.posix.normalize(k)));
   const emit = (rel, destRel, c) => {
     const src = fs.readFileSync(path.join(templatesDir, rel));
     const isTmpl = rel.endsWith(".tmpl");
@@ -72,5 +73,6 @@ export function buildOutputs(bp, templatesDir) {
       outputs.push({ dest: `${root}/${name}`, symlink: `../../.ai/skills/${name}` });
     }
   }
+  for (const o of outputs) if (keep.has(o.dest)) o.keep = true; // custom.keep: the repo owns this file
   return outputs;
 }

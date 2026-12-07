@@ -73,6 +73,16 @@ test("removed output → orphan, file still on disk", () => {
   assert.ok(fs.existsSync(path.join(dir, "run.sh")));
 });
 
+test("a deleted orphan is forgotten: gone from the plan and the manifest", () => {
+  const dir = tmp();
+  run(dir, outs);
+  run(dir, [outs[0]]);
+  fs.rmSync(path.join(dir, "run.sh"));
+  const r = run(dir, [outs[0]]);
+  assert.deepEqual(actions(r.plan), ["unchanged"]);
+  assert.ok(!("run.sh" in readManifest(dir).files));
+});
+
 test("symlink output creates relative symlink", () => {
   const dir = tmp();
   const o = [{ dest: ".claude/skills/x", symlink: "../../.ai/skills/x" }];

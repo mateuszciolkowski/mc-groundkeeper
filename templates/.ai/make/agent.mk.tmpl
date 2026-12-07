@@ -1,6 +1,6 @@
 # Agent-layer targets. Include from the root Makefile: -include .ai/make/agent.mk
 # Generated from .ai/blueprint.json; change the blueprint and regenerate instead of editing.
-BASE ?= origin/main
+BASE ?= origin/{{baseBranch}}
 PR_BODY ?=
 
 .PHONY:{{#each makeTargets}} {{this.name}}{{/each}}
