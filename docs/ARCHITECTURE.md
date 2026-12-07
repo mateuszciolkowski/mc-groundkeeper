@@ -16,6 +16,7 @@ How the kit is built. Decisions behind it: [`adr/`](adr/README.md).
                                          ▼
                         make check green, every guard proven red once
 
+/mc-groundkeeper:add     one piece (pieces in the blueprint), fitted to the repo; setup in Pick mode or evolve
 /mc-groundkeeper:audit   read-only report in docs/audit/, plus suggested blueprint changes
 /mc-groundkeeper:evolve  edit the blueprint, regenerate
 /mc-groundkeeper:review  read-only multi-lens review, report in <git-dir>/review/
@@ -29,7 +30,7 @@ How the kit is built. Decisions behind it: [`adr/`](adr/README.md).
 | `.claude-plugin/` | `plugin.json` and `marketplace.json`; the repo root is the plugin (`source: "./"`) |
 | `skills/setup/`, `skills/audit/`, `skills/review/`, `skills/address-review/` | plugin skills; `setup/references/` holds the interview, blueprint, contract and existing-repo rules. `audit`, `review` and `address-review` are thin wrappers around the repo skills in `templates/.ai/skills/` |
 | `agents/` | plugin agents: `review-lens.md` (read-only), a byte-identical copy of `templates/.claude/agents/review-lens.md` |
-| `commands/evolve.md` | the `/mc-groundkeeper:evolve` command |
+| `commands/evolve.md`, `commands/add.md` | the `/mc-groundkeeper:evolve` and `/mc-groundkeeper:add` commands |
 | `generator/` | `cli.mjs` (`validate`, `generate [--dry-run]`), `lib/` (schema validation, conditions, renderer, manifest, apply), `schema/blueprint.schema.json`. Node ≥ 18, zero dependencies |
 | `templates/` | the stack-agnostic layer. `*.tmpl` files are rendered, others copied. `__each_component__/` is emitted once per component not at `.`. Inclusion rules live in `generator/lib/conditions.mjs` |
 | `recipes/` | one markdown file per stack (Python + uv, TypeScript + pnpm/Vite/React, Node backend, Go); shape in `recipes/README.md` |
@@ -42,6 +43,7 @@ How the kit is built. Decisions behind it: [`adr/`](adr/README.md).
 
 ## Generator rules
 
+- `pieces` (all when absent) selects which parts of the layer are emitted; shared files (`.claude/settings.json`, `agent.mk`, CI, entry points) are built from the picked pieces ([ADR 0011](adr/0011-pieces.md)).
 - Output = templates selected by the blueprint; each file is `create`, `update`, `unchanged`, `conflict` or `skipped`; files the manifest knows but the blueprint no longer produces are reported as `orphan`.
 - Seed-once files (ADR, lessons and areas indexes, `docs/open-questions.md`, `PRODUCT.md`) are created when missing and never updated; an existing CODEOWNERS makes the generator skip its own ([ADR 0008](adr/0008-seed-once-and-codeowners.md)).
 - Hashes of written files go to `.ai/manifest.json`. A file edited since, or a file that was there before, is never overwritten: the new version lands in `<file>.new` and the exit code is 3 ([ADR 0006](adr/0006-manifest-no-overwrite.md)).

@@ -12,20 +12,20 @@ Status: {{status}}
 {{/each}}
 ## Conventions
 
-- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, …), small and continuous; checked by the commit-msg hook.
-{{#each guardRules}}- a change to `{{this.glob}}` updates `{{this.doc}}` in the same change
-{{/each}}
+{{#if has.p.commitChecks}}- Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, …), small and continuous; checked by the commit-msg hook.
+{{/if}}{{#if has.p.docGuard}}{{#each guardRules}}- a change to `{{this.glob}}` updates `{{this.doc}}` in the same change
+{{/each}}{{/if}}
 ## Rules that are easy to break
 
-{{#if has.remoteAsk}}- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
-{{/if}}{{#if has.remoteAuto}}- You may push, open PRs/MRs, post and merge without asking; guards, the ratchet and CI still apply, and hook bypasses are denied.
-{{/if}}{{#if has.manualTest}}- Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
+{{#if has.askRemote}}- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
+{{/if}}{{#if has.autoRemote}}- You may push, open PRs/MRs, post and merge without asking; guards, the ratchet and CI still apply, and hook bypasses are denied.
+{{/if}}{{#if has.manualWalk}}- Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
 {{/if}}- Run `make check` before proposing a PR/MR, and keep PRs small.
 - Never weaken a guard, baseline or test to get green; fix the cause.
-- Use the `Docs-Unchanged: <reason>` trailer only when the doc truly stays accurate; the reason says what changed and why the doc still holds.
-- Accepted ADRs in `docs/adr/` are binding. On conflict with one, write a superseding ADR (never edit an accepted ADR) and list it under `## Decisions made` in the PR/MR.
+{{#if has.p.docGuard}}- Use the `Docs-Unchanged: <reason>` trailer only when the doc truly stays accurate; the reason says what changed and why the doc still holds.
+{{/if}}{{#if has.p.knowledge}}- Accepted ADRs in `docs/adr/` are binding. On conflict with one, write a superseding ADR (never edit an accepted ADR) and list it under `## Decisions made` in the PR/MR.
 - When you must proceed without an answer, add an entry to `docs/open-questions.md`, mark dependent code `TODO(OQ-N)` and continue with the interim decision.
-{{#if componentGuides}}
+{{/if}}{{#if componentGuides}}
 ## Component guides
 
 {{#each componentGuides}}- working in {{this.path}}/ → read {{this.path}}/AGENTS.md

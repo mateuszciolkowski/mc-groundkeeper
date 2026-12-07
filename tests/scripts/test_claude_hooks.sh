@@ -209,6 +209,7 @@ mkdir -p docs/lessons
 printf 'Status: bootstrapped\n' > AGENTS.md
 printf '{"readingOrder": [\n "AGENTS.md",\n "docs/ARCHITECTURE.md"\n]}\n' > .ai/config.json
 printf '## OQ-1 a\nStatus: open\n\n## OQ-2 b\nStatus: resolved\n\n## OQ-3 c\nStatus: open\n' > docs/open-questions.md
+mkdir -p .ai/skills/capture-decision .ai/skills/finish-task
 hook session-start.sh '{"session_id":"u1","source":"startup"}'
 c="$(ctx)"
 assert_eq 0 "$rc" "session-start exit 0"
@@ -225,6 +226,15 @@ c="$(ctx)"
 case "$c" in *capture-lesson*) fail "session-start: no capture-lesson without docs/lessons" ;; *) pass ;; esac
 assert_contains "$c" "capture-decision" "decision skill still named without knowledge layer"
 mv docs/lessons.off docs/lessons
+# picked pieces: no open questions file, no skills, oversight auto
+printf '{"oversight": { "remote": "auto", "manualTest": true }}\n' > .ai/config.json
+mv docs/open-questions.md oq.off; mv .ai/skills skills.off
+hook session-start.sh '{"session_id":"u3","source":"startup"}'
+c="$(ctx)"
+case "$c" in *"Open questions"*|*finish-task*|*capture-decision*) fail "session-start names pieces that are not installed: $c" ;; *) pass ;; esac
+assert_contains "$c" "Oversight: auto" "auto mode named"
+case "$c" in *"need explicit user confirmation"*) fail "auto mode must not claim confirmation" ;; *) pass ;; esac
+mv oq.off docs/open-questions.md; mv skills.off .ai/skills
 
 # --- dependency-scan
 printf '^uv (add|remove)\n^pip install\n' > .ai/dependency-patterns.txt

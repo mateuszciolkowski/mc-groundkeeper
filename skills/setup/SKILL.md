@@ -45,10 +45,11 @@ Read the existing `README.md`, `AGENTS.md` and `CLAUDE.md` if they exist. Check 
 
 ## Step 1: pick the mode
 
-Ask "Interview or Brief?" unless the request already decides it. A description of the product, "you propose" or "don't ask me" means Brief.
+Ask "Interview, Brief or only some pieces?" unless the request already decides it. A description of the product, "you propose" or "don't ask me" means Brief. A request for one thing ("only the entity docs hook", "just the ratchet") means Pick.
 
 - **Interview:** six rounds of questions, each in its own turn (5 and 6 may share one).
 - **Brief:** derive a full proposal from the user's description. Ask only for the facts no code can tell you, such as owners and platform, and put those questions next to the table.
+- **Pick:** install only the pieces the user wants (for example only the entity-docs guard), fitted to the repo as it is. Follow [references/pieces.md](references/pieces.md); it replaces the rounds below with the questions those pieces need.
 
 Either way you end at the same plan and the same approval gate. Questions, menus and Brief-mode rules are in [references/interview.md](references/interview.md).
 

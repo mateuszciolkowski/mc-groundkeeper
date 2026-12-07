@@ -7,7 +7,33 @@ const knowledge = (bp) => bp.knowledge.enabled;
 
 const hasSecurityDeps = (bp) => buildContext(bp).has.securityDeps;
 
+const P = (name) => (bp) => bp.pieces.includes(name);
+const all = (...fs) => (bp) => fs.every((f) => f(bp));
+const gitHooks = (bp) => P("doc-guard")(bp) || P("commit-checks")(bp);
+
 export const CONDITIONS = {
+  // instructions: entry points, component guides, session orientation, audit
+  "AGENTS.md": P("instructions"),
+  "CLAUDE.md": P("instructions"),
+  "__each_component__": P("instructions"),
+  "docs/README.md": P("instructions"),
+  ".ai/hooks/session-start.sh": P("instructions"),
+  ".ai/hooks/entrypoint-budget.sh": P("instructions"),
+  ".ai/skills/audit-repo": P("instructions"),
+  ".gemini": all(P("instructions"), (bp) => bp.agents.adapters.includes("gemini")),
+  ".cursor": all(P("instructions"), (bp) => bp.agents.adapters.includes("cursor")),
+  "PRODUCT.md": (bp) => !!bp.product,
+  ".ai/skills/product-guard": (bp) => !!bp.product,
+  // doc-guard (entity-docs adds the database-docs skill on top of it)
+  ".ai/guards.txt": P("doc-guard"),
+  ".ai/hooks/doc-guard.sh": P("doc-guard"),
+  ".ai/hooks/commit-guard.sh": P("doc-guard"),
+  ".ai/hooks/stop-check.sh": P("doc-guard"),
+  ".ai/skills/database-docs": all(P("entity-docs"), (bp) => buildContext(bp).has.db),
+  // knowledge (knowledge.enabled is false when the piece is not picked)
+  "docs/adr": P("knowledge"),
+  "docs/open-questions.md": P("knowledge"),
+  ".ai/skills/capture-decision": P("knowledge"),
   "docs/lessons": knowledge,
   ".ai/skills/capture-lesson": knowledge,
   "docs/areas": knowledge,
@@ -15,22 +41,36 @@ export const CONDITIONS = {
   ".ai/hooks/knowledge-lookup.sh": knowledge,
   ".ai/hooks/oq-check.sh": knowledge,
   ".ai/hooks/knowledge-inject.sh": knowledge,
+  ".ai/.gitignore": knowledge,
+  // ratchet, commit checks, push guard, finish-task
+  ".ai/hooks/ratchet.sh": P("ratchet"),
+  ".ai/baseline": P("ratchet"),
+  ".ai/hooks/commit-format.sh": P("commit-checks"),
+  ".ai/hooks/unicode-guard.sh": P("commit-checks"),
+  ".ai/hooks/git": gitHooks,
+  ".ai/hooks/install-git-hooks.sh": gitHooks,
+  ".ai/hooks/push-guard.sh": P("push-guard"),
+  ".ai/skills/finish-task": P("finish-task"),
+  ".ai/hooks/pr-check.sh": P("finish-task"),
+  ".github/pull_request_template.md": all(P("finish-task"), (bp) => buildContext(bp).has.github),
+  ".gitlab/merge_request_templates": all(P("finish-task"), (bp) => buildContext(bp).has.gitlab),
+  // security scan hook
   ".ai/hooks/dependency-scan.sh": (bp) => hasSecurityDeps(bp),
   ".ai/dependency-patterns.txt": (bp) => hasSecurityDeps(bp),
-  ".ai/.gitignore": knowledge,
+  // ci
   ".github": (bp) => buildContext(bp).has.github,
   ".gitlab": (bp) => buildContext(bp).has.gitlab,
-  ".gitlab-ci.yml": (bp) => buildContext(bp).has.gitlab,
+  ".gitlab-ci.yml": all(P("ci"), (bp) => buildContext(bp).has.gitlab),
+  ".github/workflows": P("ci"),
+  ".gitlab/ci": P("ci"),
+  ".github/CODEOWNERS": P("ci"),
+  ".gitlab/CODEOWNERS": P("ci"),
   ".github/workflows/agent-layer.yml": (bp) => buildContext(bp).has.agentLayer,
   ".gitlab/ci/agent-layer.yml": (bp) => buildContext(bp).has.agentLayer,
-  ".github/dependabot.yml": (bp) => buildContext(bp).has.depsBot,
-  "renovate.json": (bp) => { const h = buildContext(bp).has; return h.gitlab && !h.github && h.depsBot; },
+  ".github/dependabot.yml": all(P("ci"), (bp) => buildContext(bp).has.depsBot),
+  "renovate.json": all(P("ci"), (bp) => { const h = buildContext(bp).has; return h.gitlab && !h.github && h.depsBot; }),
   ".github/workflows/release.yml": (bp) => buildContext(bp).has.release,
-  "PRODUCT.md": (bp) => !!bp.product,
-  ".ai/skills/product-guard": (bp) => !!bp.product,
-  ".ai/skills/database-docs": (bp) => buildContext(bp).has.db,
-  ".gemini": (bp) => bp.agents.adapters.includes("gemini"),
-  ".cursor": (bp) => bp.agents.adapters.includes("cursor"),
+  // review skills
   ".ai/skills/review": (bp) => bp.agents.skills.includes("review"),
   ".claude/agents/review-lens.md": (bp) => bp.agents.skills.includes("review"),
   ".ai/skills/address-review": (bp) => bp.agents.skills.includes("address-review"),
@@ -51,6 +91,13 @@ const TOOL_TARGETS = ["lint", "typecheck", "test", "build"];
 const ECOSYSTEMS = { uv: "uv", pip: "pip", poetry: "pip", pipenv: "pip", npm: "npm", pnpm: "npm", yarn: "npm", bun: "bun", go: "gomod", cargo: "cargo", bundler: "bundler", composer: "composer", maven: "maven", gradle: "gradle", nuget: "nuget", mix: "mix" };
 const LANG_ECOSYSTEMS = { python: "pip", typescript: "npm", javascript: "npm", go: "gomod", rust: "cargo", ruby: "bundler", php: "composer", elixir: "mix", java: "maven", kotlin: "gradle", csharp: "nuget" };
 
+// .claude/settings.json "hooks" body: events in order, each [matcher | null, scripts in .ai/hooks/].
+function hooksBlock(events) {
+  const cmd = (f) => `          { "type": "command", "command": "bash \\"\${CLAUDE_PROJECT_DIR}/.ai/hooks/${f}\\"" }`;
+  const group = ([matcher, files]) => ["      {", ...(matcher ? [`        "matcher": "${matcher}",`] : []), '        "hooks": [', files.map(cmd).join(",\n"), "        ]", "      }"].join("\n");
+  return events.map(([name, groups]) => `    "${name}": [\n${groups.map(group).join(",\n")}\n    ]`).join(",\n");
+}
+
 export function buildContext(bp) {
   const ciItems = resolveCiItems(bp.ci);
   const components = bp.components.map((c) => ({ ...c, hasDb: !!c.db }));
@@ -63,8 +110,12 @@ export function buildContext(bp) {
     remoteAuto: bp.oversight.remote === "auto",
     manualTest: bp.oversight.manualTest,
   };
-  for (const id of CI_ITEMS) has[id] = has[camel(id)] = ciItems.includes(id);
-  has.ratchet = ciItems.includes("ratchet") && components.some((c) => c.ratchet && c.ratchet.length); // no entries, no job
+  has.p = Object.fromEntries(bp.pieces.map((x) => [camel(x), true]));
+  has.gitHooks = !!(has.p.docGuard || has.p.commitChecks);
+  // a CI job needs the CI piece and the piece whose script it runs
+  const ciNeeds = { guard: "doc-guard", ratchet: "ratchet", "commit-format": "commit-checks", "pr-check": "finish-task" };
+  for (const id of CI_ITEMS) has[id] = has[camel(id)] = has.p.ci === true && ciItems.includes(id) && (!ciNeeds[id] || bp.pieces.includes(ciNeeds[id]));
+  has.ratchet = has.ratchet && components.some((c) => c.ratchet && c.ratchet.length); // no entries, no job
   has.securityDeps = has["security-deps"] = has["security-deps"] && components.some((c) => c.security && c.security.deps);
   const guardRules = [...bp.guards.coChange];
   if (has.product) {
@@ -96,7 +147,7 @@ export function buildContext(bp) {
   }).filter((t) => t.commands.length);
   // CI: security jobs only for selected items that have a make target; custom steps quoted for YAML.
   const ciSecurity = security.filter((t) => has[t.name]).map((t) => t.name);
-  const ciSteps = bp.custom.ciSteps.map((s, i) => ({ id: `custom-${i + 1}`, name: JSON.stringify(s.name), glName: JSON.stringify(`custom: ${s.name}`), command: JSON.stringify(s.command) }));
+  const ciSteps = (has.p.ci ? bp.custom.ciSteps : []).map((s, i) => ({ id: `custom-${i + 1}`, name: JSON.stringify(s.name), glName: JSON.stringify(`custom: ${s.name}`), command: JSON.stringify(s.command) }));
   has.agentLayer = has.guard || has.ratchet || has.commitFormat || has.prCheck || ciSecurity.length > 0 || ciSteps.length > 0;
   const ecosystems = components.map((c) => ({
     name: c.name, language: c.language, packageManager: c.packageManager,
@@ -105,17 +156,34 @@ export function buildContext(bp) {
   }));
   const customTargets = bp.custom.makeTargets.map((t) => ({ ...t, make: mk(t.command), description: t.description || t.command }));
   const targets = [
-    { name: "guard", description: "doc co-change rules since BASE (origin/main) and entry-point budgets" },
-    { name: "ratchet", description: "no new findings against .ai/baseline/" },
-    { name: "ratchet-update", description: "shrink baselines after fixing findings" },
+    ...(has.p.docGuard ? [{ name: "guard", description: `doc co-change rules since BASE (origin/main)${has.p.instructions ? " and entry-point budgets" : ""}` }] : []),
+    ...(has.p.ratchet ? [{ name: "ratchet", description: "no new findings against .ai/baseline/" }, { name: "ratchet-update", description: "shrink baselines after fixing findings" }] : []),
     ...(bp.knowledge.enabled ? [{ name: "knowledge", description: "rebuild .ai/knowledge-index.txt" }] : []),
-    { name: "pr-check", description: "check a PR/MR body: make pr-check PR_BODY=<file>" },
-    { name: "hooks-install", description: "install the git hooks" },
+    ...(has.p.finishTask ? [{ name: "pr-check", description: "check a PR/MR body: make pr-check PR_BODY=<file>" }] : []),
+    ...(has.gitHooks ? [{ name: "hooks-install", description: "install the git hooks" }] : []),
     ...(security.length ? [{ name: "security", description: "every configured security scan" }] : []),
     ...security,
     ...customTargets,
     { name: "agent-help", description: "list the agent-layer targets" },
   ];
+  const preBash = [...(has.p.pushGuard ? ["push-guard.sh"] : []), ...(has.p.docGuard ? ["commit-guard.sh"] : [])];
+  const events = [
+    ["SessionStart", has.p.instructions ? [[null, ["session-start.sh"]]] : []],
+    ["PreToolUse", [...(preBash.length ? [["Bash", preBash]] : []), ...(bp.knowledge.enabled ? [["Edit|Write|MultiEdit", ["knowledge-inject.sh"]]] : [])]],
+    ["PostToolUse", has.securityDeps ? [["Bash", ["dependency-scan.sh"]]] : []],
+    ["Stop", has.p.docGuard ? [[null, ["stop-check.sh"]]] : []],
+  ].filter(([, groups]) => groups.length);
+  has.askRemote = has.remoteAsk && !!has.p.pushGuard;
+  has.autoRemote = has.remoteAuto && !!has.p.pushGuard;
+  has.manualWalk = has.manualTest && !!has.p.finishTask;
+  const hookSummary = [
+    ...(has.p.instructions ? ["session orientation at start"] : []),
+    ...(has.p.pushGuard ? [has.remoteAsk ? "push and PR/MR creation ask first" : "remote actions run without asking", "hook bypasses are denied"] : []),
+    ...(has.p.docGuard ? ["`git commit` is blocked on doc debt"] : []),
+    ...(bp.knowledge.enabled ? ["editing a file injects its knowledge entries"] : []),
+    ...(has.securityDeps ? ["dependency changes run `make security-deps`"] : []),
+    ...(has.p.docGuard ? ["stopping is blocked while doc debt is uncommitted"] : []),
+  ].join("; ") || "none";
   const productGlobs = guardRules.filter((r) => r.doc === "PRODUCT.md").map((r) => `\`${r.glob}\``).join(", ");
   const lf = (bp.product && bp.product.lookAndFeel) || {};
   return {
@@ -150,6 +218,8 @@ export function buildContext(bp) {
       ...(has.gitlab ? ["/.gitlab-ci.yml", "/.gitlab/"] : []),
     ],
     reviewLensesJson: JSON.stringify(bp.agents.reviewLenses),
+    hooksBlock: hooksBlock(events),
+    hookSummary,
     openQuestionList: bp.openQuestions.map((q, i) => ({ ...q, id: `OQ-${i + 1}` })),
     productGlobs,
     lookAndFeel: { ...lf, any: Object.values(lf).some((v) => (Array.isArray(v) ? v.length : !!v)) },

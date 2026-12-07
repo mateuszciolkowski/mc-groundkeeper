@@ -249,6 +249,46 @@ test("oversight: remote mode shapes permissions, config, AGENTS.md and CLAUDE.md
   assert.deepEqual(JSON.parse(auto[".ai/config.json"]).oversight, { remote: "auto", manualTest: false });
 });
 
+test("pieces: one picked piece emits only its files and wiring", () => {
+  const bp = JSON.parse(fs.readFileSync(example("greenfield"), "utf8"));
+  bp.pieces = ["entity-docs"];
+  delete bp.product; // PRODUCT.md and the review skills are opt-ins of their own
+  bp.agents = { skills: [] };
+  bp.guards = { coChange: [{ glob: "backend/app/models/**", doc: "docs/database" }] };
+  const dir = tmp();
+  write(dir, "bp.json", JSON.stringify(bp));
+  const picked = loadBlueprint(path.join(dir, "bp.json"));
+  assert.deepEqual(picked.pieces, ["doc-guard", "entity-docs"], "entity-docs brings the doc guard");
+  assert.equal(picked.knowledge.enabled, false);
+  const outs = buildOutputs(picked, path.join(ROOT, "templates"));
+  const dests = outs.filter((o) => !o.symlink).map((o) => o.dest).sort();
+  assert.deepEqual(dests, [
+    ".ai/README.md", ".ai/config.json", ".ai/guards.txt", ".ai/hooks/commit-guard.sh", ".ai/hooks/doc-guard.sh",
+    ".ai/hooks/git/commit-msg", ".ai/hooks/install-git-hooks.sh", ".ai/hooks/lib.sh", ".ai/hooks/stop-check.sh",
+    ".ai/make/agent.mk", ".ai/skills/database-docs/SKILL.md", ".ai/skills/evolve-repo/SKILL.md", ".claude/settings.json",
+  ]);
+  const f = (d) => String(outs.find((o) => o.dest === d).content);
+  assert.match(f(".ai/guards.txt"), /^backend\/app\/models\/\*\* -> docs\/database$/m);
+  const s = JSON.parse(f(".claude/settings.json"));
+  assert.deepEqual(Object.keys(s.hooks), ["PreToolUse", "Stop"]);
+  assert.ok(!s.permissions.ask.includes("Bash(git push *)"), "no push guard picked, no push asks");
+  assert.match(f(".ai/make/agent.mk"), /^guard:$/m);
+  assert.doesNotMatch(f(".ai/make/agent.mk"), /^(ratchet|pr-check|knowledge):$/m);
+  assert.doesNotMatch(f(".ai/make/agent.mk"), /entrypoint-budget/);
+});
+
+test("pieces: entity-docs without a database is rejected; no pieces means the full setup", () => {
+  const bp = JSON.parse(fs.readFileSync(example("existing"), "utf8"));
+  bp.pieces = ["entity-docs"];
+  for (const c of bp.components) delete c.db;
+  const dir = tmp();
+  write(dir, "bp.json", JSON.stringify(bp));
+  const r = cli("validate", "--blueprint", path.join(dir, "bp.json"));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr + r.stdout, /pieces: entity-docs needs a component with db\.engine/);
+  assert.equal(loadBlueprint(example("existing")).pieces.length, 9);
+});
+
 test("PR/MR templates follow the platforms", () => {
   const dests = (bp) => buildOutputs(bp, path.join(ROOT, "templates")).map((o) => o.dest);
   const both = dests(loadBlueprint(example("greenfield")));

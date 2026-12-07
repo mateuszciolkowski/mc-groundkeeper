@@ -1,6 +1,6 @@
 ---
 name: evolve-repo
-description: Use when the user wants to change how the repository's agent layer is set up - add or drop a platform (GitHub, GitLab), a component, a CI item, an agent adapter, guards, the knowledge layer or product docs - or mentions .ai/blueprint.json, regenerating, or files ending in .new.
+description: Use when the user wants to change how the repository's agent layer is set up - add or drop a piece (entity docs, doc guard, ratchet, knowledge, CI, ...), a platform (GitHub, GitLab), a component, a CI item, an agent adapter, guards, the knowledge layer or product docs - or mentions .ai/blueprint.json, regenerating, or files ending in .new.
 ---
 
 # Evolve repo
@@ -21,7 +21,7 @@ Exit codes: `0` ok, `1` invalid blueprint (message says why), `2` usage, `3` con
 
 `<draft>` below is `"$(git rev-parse --absolute-git-dir)/blueprint.draft.json"` (inside the git dir, never committed); write the expression out in every command.
 
-1. **Edit a copy, not the blueprint:** `cp .ai/blueprint.json <draft>`, then edit `<draft>` for exactly what the user asked (e.g. `"platforms": ["github", "gitlab"]`). Change nothing else. Validate: `$GEN validate --blueprint <draft>`. `.ai/blueprint.json` stays untouched until the plan is approved; if the user declines, delete `<draft>` and nothing has changed.
+1. **Edit a copy, not the blueprint:** `cp .ai/blueprint.json <draft>`, then edit `<draft>` for exactly what the user asked (e.g. `"platforms": ["github", "gitlab"]`). Change nothing else. Adding a piece: add it to `pieces` (no `pieces` key means the repo already has every piece); its agent-written parts (for `entity-docs`: table docs and the sync test) follow `<plugin-root>/skills/setup/references/pieces.md` after step 4. Validate: `$GEN validate --blueprint <draft>`. `.ai/blueprint.json` stays untouched until the plan is approved; if the user declines, delete `<draft>` and nothing has changed.
 2. **Dry run:** `$GEN generate --blueprint <draft> --target . --dry-run`. Writes nothing; prints one line per file: `create`, `update`, `unchanged`, `conflict`, `orphan` or `skipped`.
 3. **Show the plan and stop.** Show `diff -u .ai/blueprint.json <draft>`, then every line except `unchanged`, grouped by action. Explain each `conflict` (a file someone edited would change), `orphan` (the generator no longer produces it; it is not deleted) and `skipped`:
    - `skipped <path> (existing CODEOWNERS at <x>)`: the host reads only one CODEOWNERS file and the repo already has `<x>`. Render ours with `$GEN generate --blueprint <draft> --target "$(mktemp -d)"` and show, as part of the plan, the diff that appends its rules (the agent-layer owner block) to the end of `<x>`.
