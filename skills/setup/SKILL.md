@@ -21,7 +21,9 @@ Turn a new or existing repo into an AI-native repo: an interview turns into `.ai
 - in every command;
 - wherever a reference writes `<plugin-root>`.
 
-Before the first use, check `[ -f "<plugin-root>/generator/cli.mjs" ]`. If the check fails, or the line above still shows the unsubstituted variable, ask the user where the kit is checked out.
+If the line above still shows the unsubstituted variable, you were handed this file directly and the kit is not loaded as a plugin: the plugin root is then the directory two levels above this file (`<plugin-root>/skills/setup/SKILL.md`).
+
+Before the first use, check `[ -f "<plugin-root>/generator/cli.mjs" ]`. If the check fails, ask the user where the kit is checked out.
 
 Below, `$GEN` stands for `node "<plugin-root>/generator/cli.mjs"`. Write it out in full each time: shell variables do not survive between tool calls.
 

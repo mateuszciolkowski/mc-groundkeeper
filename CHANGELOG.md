@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - Session orientation names only installed skills and files, and says when oversight is `auto`.
 - Project website in `docs/index.html` (English and Polish), served by GitHub Pages.
 - Existing-repo fit: `project.baseBranch` (PRs target `dev` or another branch, used by `make guard`, `pr-check` and `AGENTS.md`), `custom.rules` (project rules in the root `AGENTS.md`), `components[].conventions`, `custom.hooks` (the repo's own Claude Code hooks in the generated `.claude/settings.json`) and `custom.keep` (generated files the repo keeps its own version of, skipped instead of conflicting). Setup maps every section of an existing `AGENTS.md` / `CLAUDE.md` to its new place before approval.
+- One session is the default way to use the kit: `claude --plugin-dir <a checkout>` loads it without installing anything, and the generated layer needs no plugin afterwards. The setup skill finds the kit from its own path when it is handed over as a file, and evolve-repo accepts a checkout the user names. Installing stays an option.
 
 ### Fixed
 

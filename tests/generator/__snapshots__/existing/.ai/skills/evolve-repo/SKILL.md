@@ -13,7 +13,7 @@ This skill asks the user only for: **approval of the plan**, **a choice for each
 
 ## Generator
 
-Below, `$GEN` stands for `node "<plugin-root>/generator/cli.mjs"`, where `<plugin-root>` is the absolute path of the mc-groundkeeper plugin that `/mc-groundkeeper:evolve` hands you (`CLAUDE_PLUGIN_ROOT` is not set in the shell). Write the literal path in every command (shell variables do not survive between tool calls). Check `[ -f "<plugin-root>/generator/cli.mjs" ]` first. If you have no plugin root or the check fails, change nothing: tell the user what you would put in `.ai/blueprint.json` and to run `/mc-groundkeeper:evolve <the change>`, then stop.
+Below, `$GEN` stands for `node "<plugin-root>/generator/cli.mjs"`, where `<plugin-root>` is the absolute path of the mc-groundkeeper plugin that `/mc-groundkeeper:evolve` hands you (`CLAUDE_PLUGIN_ROOT` is not set in the shell), or of a checkout of it that the user names. Write the literal path in every command (shell variables do not survive between tool calls). Check `[ -f "<plugin-root>/generator/cli.mjs" ]` first. If you have no plugin root or the check fails, change nothing: tell the user what you would put in `.ai/blueprint.json` and to run `/mc-groundkeeper:evolve <the change>`, then stop. The plugin does not have to be installed for that: `claude --plugin-dir <a checkout of mc-groundkeeper>` loads it for one session.
 
 Exit codes: `0` ok, `1` invalid blueprint (message says why), `2` usage, `3` conflicts. With `--dry-run`, `3` is not a failure: it means the plan contains conflicts.
 
