@@ -202,7 +202,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <a href="#pieces"><span class="en">Pieces</span><span class="pl">Elementy</span></a>
       <a href="#oversight"><span class="en">Human in the loop</span><span class="pl">Człowiek w pętli</span></a>
       <a href="#review">Review</a>
-      <a href="#install"><span class="en">Get started</span><span class="pl">Start</span></a>
+      <a href="#install"><span class="en">Install</span><span class="pl">Instalacja</span></a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/mateuszciolkowski/mc-groundkeeper">GitHub</a>
     </div>
@@ -231,8 +231,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <span class="pl">Plugin do Claude Code, który po krótkim wywiadzie przygotowuje repozytorium do dobrej pracy z agentami AI: jasne zasady, aktualna dokumentacja, zapamiętane decyzje i zmiany sprawdzone przed oddaniem. Całość albo tylko ten jeden element, którego potrzebuje Twoje repo.</span>
     </p>
     <div class="cmd">
-      <pre id="hero-cmd"><b>git</b> clone --depth 1 https://github.com/mateuszciolkowski/mc-groundkeeper.git /tmp/mc-groundkeeper
-<b>claude</b> --plugin-dir /tmp/mc-groundkeeper</pre>
+      <pre id="hero-cmd"><b>/plugin</b> marketplace add mateuszciolkowski/mc-groundkeeper
+<b>/plugin</b> install mc-groundkeeper@mc-groundkeeper</pre>
       <button class="copy" type="button" data-copy="hero-cmd"><span class="en">Copy</span><span class="pl">Kopiuj</span></button>
     </div>
     <div class="cta">
@@ -557,13 +557,13 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
 
 <section class="band" id="install" style="border-top:1px solid var(--rule)">
   <div class="wrap">
-    <h2><span class="en">Run it once. Nothing to install.</span><span class="pl">Uruchom raz. Bez instalacji.</span></h2>
+    <h2><span class="en">Install in a minute.</span><span class="pl">Instalacja w minutę.</span></h2>
     <div class="install">
       <div class="inst">
-        <h3><span class="en">Load it for one session</span><span class="pl">Załaduj na jedną sesję</span></h3>
-        <p><span class="en">Clone it and start Claude Code with it, in your repo. Nothing is installed; what setup leaves behind works without the plugin. Want it always at hand? <code>/plugin marketplace add mateuszciolkowski/mc-groundkeeper</code>, then <code>/plugin install mc-groundkeeper@mc-groundkeeper</code>.</span><span class="pl">Sklonuj i uruchom z nim Claude Code w swoim repo. Nic się nie instaluje, a to, co zostaje po konfiguracji, działa bez pluginu. Chcesz mieć go zawsze pod ręką? <code>/plugin marketplace add mateuszciolkowski/mc-groundkeeper</code>, potem <code>/plugin install mc-groundkeeper@mc-groundkeeper</code>.</span></p>
-        <div class="cmd"><pre id="c1"><b>git</b> clone --depth 1 https://github.com/mateuszciolkowski/mc-groundkeeper.git /tmp/mc-groundkeeper
-<b>claude</b> --plugin-dir /tmp/mc-groundkeeper</pre><button class="copy" type="button" data-copy="c1"><span class="en">Copy</span><span class="pl">Kopiuj</span></button></div>
+        <h3><span class="en">Add the plugin</span><span class="pl">Dodaj plugin</span></h3>
+        <p><span class="en">In Claude Code, add the marketplace and install.</span><span class="pl">W Claude Code dodaj marketplace i zainstaluj.</span></p>
+        <div class="cmd"><pre id="c1"><b>/plugin</b> marketplace add mateuszciolkowski/mc-groundkeeper
+<b>/plugin</b> install mc-groundkeeper@mc-groundkeeper</pre><button class="copy" type="button" data-copy="c1"><span class="en">Copy</span><span class="pl">Kopiuj</span></button></div>
       </div>
       <div class="inst">
         <h3><span class="en">Run setup</span><span class="pl">Uruchom setup</span></h3>
@@ -691,8 +691,8 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
   <div class="wrap">
     <h2><span class="en">Let agents do more, without giving up control.</span><span class="pl">Niech agenci robią więcej, a kontrola zostaje u Ciebie.</span></h2>
     <div class="cmd">
-      <pre id="c4"><b>git</b> clone --depth 1 https://github.com/mateuszciolkowski/mc-groundkeeper.git /tmp/mc-groundkeeper
-<b>claude</b> --plugin-dir /tmp/mc-groundkeeper
+      <pre id="c4"><b>/plugin</b> marketplace add mateuszciolkowski/mc-groundkeeper
+<b>/plugin</b> install mc-groundkeeper@mc-groundkeeper
 <b>/mc-groundkeeper:setup</b></pre>
       <button class="copy" type="button" data-copy="c4"><span class="en">Copy</span><span class="pl">Kopiuj</span></button>
     </div>
