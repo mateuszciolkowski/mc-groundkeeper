@@ -451,7 +451,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <div class="lens"><b>ratchet</b><span><span class="en">lint and type findings frozen in a baseline that can only shrink</span><span class="pl">uwagi lintera i typów zamrożone w baseline, który może tylko maleć</span></span></div>
         <div class="lens"><b>commit-checks</b><span><span class="en">Conventional Commits and invisible-unicode checks</span><span class="pl">sprawdzanie Conventional Commits i niewidocznych znaków unicode</span></span></div>
         <div class="lens"><b>push-guard</b><span><span class="en">confirmation before push, PR/MR, comments and merge</span><span class="pl">potwierdzenie przed pushem, PR/MR, komentarzami i merge</span></span></div>
-        <div class="lens"><b>finish-task</b><span><span class="en">a hand-off with tested manual steps and a checked PR/MR description</span><span class="pl">oddanie pracy z przetestowanymi krokami i sprawdzonym opisem PR/MR</span></span></div>
+        <div class="lens"><b>finish-task</b><span><span class="en">a hand-off with every acceptance criterion ticked, tested manual steps and a checked PR/MR description</span><span class="pl">oddanie pracy z odhaczonymi kryteriami akceptacji, przetestowanymi krokami i sprawdzonym opisem PR/MR</span></span></div>
         <div class="lens"><b>ci</b><span><span class="en">the same checks in GitHub Actions or GitLab CI</span><span class="pl">te same sprawdzenia w GitHub Actions albo GitLab CI</span></span></div>
     </div>
   </div>
@@ -486,8 +486,13 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <div>
         <h3><span class="en">Recommended: test by hand at the end of every task</span><span class="pl">Zalecane: test ręczny na koniec każdego zadania</span></h3>
         <p><span class="en">With the manual test walk on, "done" means tried, not only compiled. The agent writes the steps a person would follow, runs every one it can, and writes down what it saw. A step that misbehaves is a bug it fixes before handing off. You get the short list only a person can check, and you walk it before the merge.</span><span class="pl">Z włączonym testem ręcznym „gotowe” znaczy sprawdzone, a nie tylko skompilowane. Agent spisuje kroki, które wykonałby człowiek, przechodzi każdy, który może, i zapisuje, co zobaczył. Krok, który nie działa jak trzeba, to bug do naprawy przed oddaniem. Tobie zostaje krótka lista kroków, które może sprawdzić tylko człowiek; przechodzisz ją przed merge.</span></p>
+        <p><span class="en">Before any code, the agent also writes down what "done" means: a few acceptance criteria anyone can check. The review flags one the change misses, and the hand-off ticks each with its evidence, so you approve what you asked for, not only a description of what was built.</span><span class="pl">Zanim powstanie kod, agent zapisuje też, co znaczy „gotowe”: kilka kryteriów akceptacji, które każdy może sprawdzić. Review wskazuje kryterium, którego zmiana nie spełnia, a przy oddaniu każde jest odhaczone z dowodem. Zatwierdzasz więc to, o co prosiłeś, a nie tylko opis tego, co powstało.</span></p>
       </div>
-<pre class="tree2"><b>## Manual test steps</b>
+<pre class="tree2"><b>## Acceptance criteria</b>
+- [x] export of 10k rows under 3 s — step 1
+- [x] no data without a token — step 2
+
+<b>## Manual test steps</b>
 1. Reports, Export CSV, 10k rows
    seen: file in 1.2 s, 10 001 lines
 2. curl /api/reports/export, no token

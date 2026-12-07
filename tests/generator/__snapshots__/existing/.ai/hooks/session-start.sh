@@ -14,7 +14,7 @@ Open questions: ${open:-0} open (docs/open-questions.md)"
 fi
 skills=""
 [ -d .ai/skills/capture-decision ] && skills="Record decisions with capture-decision${lessons}"
-[ -d .ai/skills/finish-task ] && skills="${skills:+$skills; }finish the task with finish-task"
+[ -d .ai/skills/finish-task ] && skills="${skills:+$skills; }write acceptance criteria to TASK.md in the git dir before coding, finish the task with finish-task"
 [ -n "$skills" ] && text="$text
 $skills."
 if [ -f .ai/hooks/push-guard.sh ]; then

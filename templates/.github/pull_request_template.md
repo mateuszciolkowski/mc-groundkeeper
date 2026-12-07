@@ -4,6 +4,9 @@
 ## Solution
 <!-- what this change does and why this approach -->
 
+## Acceptance criteria
+<!-- each criterion agreed at the start, checked: - [x] <criterion> — <evidence>; an unmet one moves to Assumptions with the reason -->
+
 ## Manual test steps
 <!-- where to click, what to expect -->
 

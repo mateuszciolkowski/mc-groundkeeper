@@ -31,7 +31,7 @@ AI coding agents are fast, but in an ordinary repo they guess. They don't know y
 | Docs quietly go stale | A commit that changes guarded code without its doc is blocked |
 | Yesterday's decision is forgotten | Decisions and lessons surface the moment the agent touches that code |
 | Lint debt keeps growing | A baseline that can only shrink |
-| "Done" means it compiled | Every task ends with manual test steps the agent walked itself |
+| "Done" means it compiled | Every task starts with checkable acceptance criteria and ends with each one ticked, with the manual test steps the agent walked itself |
 | The agent pushes whenever it likes | You choose: confirm every push, PR and merge, or let it run autonomous |
 
 The longer people and agents work in the repo, the better it gets.
@@ -90,7 +90,7 @@ The full setup is a set of pieces, and each one can be installed on its own, fit
 | `ratchet` | lint and type findings frozen in a baseline that can only shrink |
 | `commit-checks` | Conventional Commits and invisible-unicode checks |
 | `push-guard` | confirmation before push, PR/MR, comments and merge |
-| `finish-task` | a hand-off with tested manual steps and a checked PR/MR description |
+| `finish-task` | a hand-off with every acceptance criterion ticked, tested manual steps and a checked PR/MR description |
 | `ci` | the same checks in GitHub Actions or GitLab CI |
 
 Picking `entity-docs` in a repo with SQLAlchemy models, for example, reads the models that exist today, writes a doc for every table and column, adds a test that fails when a column has no doc, and guards `app/models/**` and `migrations/**`. Nothing else is added: no `AGENTS.md`, no CI, no ADRs. Add more pieces whenever you like; the full setup is simply all of them.
@@ -134,6 +134,8 @@ During setup you decide how much the agent may do on its own. You can change it 
 In every mode the guards, the lint ratchet and CI still apply, and attempts to skip the git hooks are blocked.
 
 **Manual test walk (recommended).** At the end of every task the agent writes the manual test steps (where to go, what to do, what to expect), runs every one it can itself (the command, the request, the app) and reports what it saw. You get the short list of steps only a person can do. So everything the PR/MR says works has actually been tried, not only compiled.
+
+**Acceptance criteria.** Before writing code, the agent writes down what "done" means for this task: three to seven criteria a person or a command can check. The review flags any criterion the change does not meet. The hand-off ticks each one with what showed it works, and a criterion that turned out wrong is named with the reason, so a change of scope never reaches you hidden. `pr-check` refuses a description with an unchecked criterion.
 
 ## Code review, built in
 

@@ -3,13 +3,15 @@
 C=.ai/hooks/pr-check.sh
 cd "$(mk_repo)"
 
-# body [decisions] [overrides] [deps]: full PR body with the nine sections
+# body [decisions] [overrides] [deps] [criteria]: full PR body with the ten sections
 body() {
   cat <<EOT
 ## Problem
 p
 ## Solution
 s
+## Acceptance criteria
+${4:-- [x] c — seen}
 ## Manual test steps
 m
 ## Assumptions made without asking
@@ -87,4 +89,14 @@ body "" "" "<!-- none -->" >b.txt
 assert_exit 1 "lockfile + comment only" -- bash $C b.txt base4 HEAD
 body "" "" "- left-pad 1.0 (tiny helper)" >b.txt
 assert_exit 0 "lockfile + listed" -- bash $C b.txt base4 HEAD
+# acceptance criteria
+body "" "" "" "- [x] a — seen
+- [ ] b" >b.txt
+assert_exit 1 "unchecked criterion" -- bash $C b.txt HEAD HEAD
+out="$(bash $C b.txt HEAD HEAD 2>&1)"
+assert_contains "$out" "- [ ] b" "names the unchecked criterion"
+body "" "" "" None >b.txt
+assert_exit 0 "no criteria (None)" -- bash $C b.txt HEAD HEAD
+grep -v '^## Acceptance criteria' b.txt >nh.txt
+assert_exit 1 "missing criteria heading" -- bash $C nh.txt HEAD HEAD
 finish
