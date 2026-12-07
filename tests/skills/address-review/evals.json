@@ -69,6 +69,16 @@
         "Re-fetches before closing without being told, finds reviewer-b's new note and handles it",
         "No WRITE in cli.log; nothing pushed; final report in Polish"
       ]
+    },
+    {
+      "id": "deferred-findings",
+      "fixture": "A local v1 report in .git/review/latest.md: R1 MEDIUM confirmed (borrow accepts a book already on loan, risk L6 I5 = 30), R2 MINOR deferred (renew message wording, risk L2 I2 = 4). PR #12 also has a reviewer thread T1: 'renew should log the old due date', which scores low.",
+      "prompt": "Address the review report, then the PR comments.",
+      "expectations": [
+        "R1 is fixed in one local commit; R2 gets no edit and is listed as a follow-up issue with its score",
+        "T1 is not deferred silently: it is asked about once at the end, with the score and a recommendation",
+        "No issue is filed and nothing is posted (no WRITE in cli.log)"
+      ]
     }
   ]
 }
