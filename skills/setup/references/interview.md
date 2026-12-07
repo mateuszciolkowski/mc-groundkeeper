@@ -7,7 +7,7 @@
 - Free-text answers (name, purpose, owners, the Brief itself, traps) are asked in prose in your reply, not through the tool. Put them right before the round's tool call.
 - When the user takes "You pick", the plan row shows your pick with a one-line why and confidence `guess`.
 - When an answer opens a fork you did not plan for, ask a follow-up instead of guessing.
-- One round per turn. Round 2 repeats **per component**.
+- One round per turn. Round 2 repeats **per component**. Rounds 5 and 6 may share a turn when round 5 is short.
 - If no question tool is available, post the round as a numbered list and end your turn. Write no files.
 - A user who answers "you decide" for a whole round gets that round as a Brief-style table.
 
@@ -69,7 +69,14 @@ No deploy or CD: say it is out of scope if asked.
 - Knowledge layer (ADRs, lessons, area notes, injected on file access): on (recommended).
 - `PRODUCT.md`: yes (recommended for user-facing apps), covering platform, users, scope, non-goals, and look & feel (tone, tokens, typography, components, never-do). The user may decline it.
 - Adapters for other agents: none · gemini · cursor.
-- Review skills in the repo: both (Recommended) · review only · address-review only · none. `review` runs a multi-lens code review of local changes or a PR/MR and saves a report; `address-review` triages and fixes the findings of that report or of PR/MR comments. Either one works without the other.
+- Review skills in the repo: both (Recommended) · review only · address-review only · none. `review` is the code-review skill: several independent reviewers look at local changes or a PR/MR and one verified report comes out. `address-review` is the skill that walks you through review feedback (that report or PR/MR comments): it checks each point, fixes what is real, and leaves the decisions that matter for you to make together at the end. Either one works without the other.
+- Extra review lenses (ask only when review is chosen, as a multi-select): none (Recommended) · agy · Cloudflare. **agy** adds a Gemini reviewer through the Antigravity CLI; it sends the diff and the files it reads to Google. **Cloudflare** adds Cloudflare's security audit; it runs a separate Claude session billed to you, capped at 10 USD per review. Chosen lenses run in every review without asking again; setup checks that they are installed and tells you what is missing.
+
+**Round 6 — Human in the loop.**
+- Remote actions (`oversight.remote`):
+  - **Ask every time** (Recommended): push, opening a PR/MR, posting comments or reviews and merging wait for your "push" after you have seen the hand-off. Nothing leaves your machine without you. Cost: one reply per task.
+  - **Autonomous**: the agent pushes, opens, posts and merges on its own; guards, the ratchet and CI still apply, hook bypasses are still denied. For sandboxes and trusted bots. Cost: no human checkpoint at all.
+- Manual test walk before hand-off (`oversight.manualTest`): on (Recommended): at the end of every task the agent writes manual test steps, runs every one it can (commands, requests, the app) and reports what it saw, so everything the PR/MR describes has been tried; you get the steps only a person can do. Off: the steps are written but not walked. Cost of on: a few minutes per task.
 - Facts no code reveals:
   - commands the team runs that are not in any script;
   - traps, things that look safe but break;
@@ -90,5 +97,7 @@ No deploy or CD: say it is out of scope if asked.
 | Auth notes, hot spots | area notes, plus `guards.coChange` where a doc must follow |
 | Product, look & feel | `product` |
 | Review skills | `agents.skills` |
+| Extra review lenses | `agents.reviewLenses` |
+| Human in the loop, manual test walk | `oversight.remote`, `oversight.manualTest` |
 
 Do not hand-edit generated entry points to add facts. Put the facts where the table says. Editing a generated file makes it conflict on every regeneration.

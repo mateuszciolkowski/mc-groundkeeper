@@ -19,5 +19,6 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 0007 | [Keep a root CLAUDE.md for contributors; validate the plugin without --strict](0007-root-claude-md.md) |
 | 0008 | [Knowledge docs are seed-once; an existing CODEOWNERS wins](0008-seed-once-and-codeowners.md) |
 | 0009 | [The project is named mc-groundkeeper](0009-project-name.md) |
+| 0010 | [Human in the loop is a setup choice, "ask" stays the default](0010-configurable-oversight.md) |
 
-Next free number: 0010
+Next free number: 0011

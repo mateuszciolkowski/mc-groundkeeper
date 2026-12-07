@@ -47,7 +47,7 @@ Read the existing `README.md`, `AGENTS.md` and `CLAUDE.md` if they exist. Check 
 
 Ask "Interview or Brief?" unless the request already decides it. A description of the product, "you propose" or "don't ask me" means Brief.
 
-- **Interview:** five rounds of questions, each in its own turn.
+- **Interview:** six rounds of questions, each in its own turn (5 and 6 may share one).
 - **Brief:** derive a full proposal from the user's description. Ask only for the facts no code can tell you, such as owners and platform, and put those questions next to the table.
 
 Either way you end at the same plan and the same approval gate. Questions, menus and Brief-mode rules are in [references/interview.md](references/interview.md).
@@ -60,7 +60,8 @@ Either way you end at the same plan and the same approval gate. Questions, menus
 | 2 Per component | language, framework, package manager, DB/ORM, test, lint, format, typecheck |
 | 3 Shared infra | task runner, platforms (GitHub/GitLab), CI package (Minimal/**Standard**/Full/Custom) |
 | 4 Security | dependency, secret and code scanners; auth notes; threat hot spots, which become area notes and guards |
-| 5 Conventions + AI layer | co-change guards proposed from the structure; knowledge on; `PRODUCT.md` (with look & feel); adapters |
+| 5 Conventions + AI layer | co-change guards proposed from the structure; knowledge on; `PRODUCT.md` (with look & feel); adapters; review skills and extra review lenses (agy, Cloudflare) |
+| 6 Human in the loop | who confirms push, PR/MR, posting and merge (`oversight.remote`); manual test walk before hand-off (`oversight.manualTest`) |
 
 Ask only for facts that the code cannot tell you: commands, traps, legacy code not to copy, decisions that live outside the repo, owners, and unknowns. Where each answer lands is listed in [references/interview.md](references/interview.md#where-answers-land).
 
@@ -93,6 +94,7 @@ In this order. Each step can be checked before the next one.
 3. Write the stack part from the recipe, or from the contract when there is no recipe: [references/contract.md](references/contract.md).
 4. Write the interview ADRs as `status: accepted`. The open questions are already in the blueprint's `openQuestions`, and the generator renders them to `docs/open-questions.md`. See [references/ai-layer.md](references/ai-layer.md).
 5. Run `make hooks-install`. If it reports another hook manager, tell the user the one line to add.
+5b. **Prepare the extra review lenses** in `agents.reviewLenses` (skip when empty). For each one, check it the way the review skill detects it ([external lenses](../../templates/.ai/skills/review/references/external-lenses.md)): `agy` needs the `agy:runner` agent (the agy plugin, whose setup command installs and logs in the Antigravity CLI); `cloudflare` needs Cloudflare's `security-audit` skill in `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/security-audit/`. Found: say so in the summary. Missing: do not install anything yourself; put the install step in the summary under "Before the first review", and say the review skill skips that lens with a note until it is installed.
 6. Capture the ratchet baselines with `bash .ai/hooks/ratchet.sh update <name> '<command>' --allow-grow`, once per `ratchet` entry, using the same arguments as `make ratchet-update`.
 7. **Prove each guard red once, then restore** (details in contract.md):
    - doc-guard on a path list that contains a guarded path;
@@ -105,6 +107,8 @@ In this order. Each step can be checked before the next one.
    - **Existing repo:** run only the targets you added, then hand `make check` to the user.
 9. Present the summary (format in ai-layer.md):
    - what was created;
+   - the human-in-the-loop mode in one line (who confirms push, PR/MR and merge) and whether manual test walks are on;
+   - review lenses ready or still to install;
    - decisions (the ADRs);
    - open questions;
    - per-job CI requirements;

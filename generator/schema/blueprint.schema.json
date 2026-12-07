@@ -73,7 +73,15 @@
       "type": "object", "additionalProperties": false,
       "properties": {
         "adapters": { "type": "array", "items": { "type": "string", "enum": ["gemini", "cursor"] } },
-        "skills": { "type": "array", "items": { "type": "string", "enum": ["review", "address-review"] } }
+        "skills": { "type": "array", "items": { "type": "string", "enum": ["review", "address-review"] } },
+        "reviewLenses": { "type": "array", "items": { "type": "string", "enum": ["agy", "cloudflare"] } }
+      }
+    },
+    "oversight": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "remote": { "type": "string", "enum": ["ask", "auto"] },
+        "manualTest": { "type": "boolean" }
       }
     },
     "guards": {

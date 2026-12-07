@@ -10,6 +10,13 @@
     "skills": ".ai/skills",
     "knowledgeIndex": ".ai/knowledge-index.txt"
   },
+  "oversight": {
+    "remote": "{{oversight.remote}}",
+    "manualTest": {{oversight.manualTest}}
+  },
+  "review": {
+    "lenses": {{reviewLensesJson}}
+  },
   "readingOrder": [
     "AGENTS.md"{{#each readingOrder}},
     "{{this}}"{{/each}}

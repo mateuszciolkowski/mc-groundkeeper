@@ -59,6 +59,9 @@ export function buildContext(bp) {
     gitlab: bp.platforms.includes("gitlab"),
     db: components.some((c) => c.hasDb),
     product: !!bp.product,
+    remoteAsk: bp.oversight.remote === "ask",
+    remoteAuto: bp.oversight.remote === "auto",
+    manualTest: bp.oversight.manualTest,
   };
   for (const id of CI_ITEMS) has[id] = has[camel(id)] = ciItems.includes(id);
   has.ratchet = ciItems.includes("ratchet") && components.some((c) => c.ratchet && c.ratchet.length); // no entries, no job
@@ -146,6 +149,7 @@ export function buildContext(bp) {
       ...(has.github ? ["/.github/"] : []),
       ...(has.gitlab ? ["/.gitlab-ci.yml", "/.gitlab/"] : []),
     ],
+    reviewLensesJson: JSON.stringify(bp.agents.reviewLenses),
     openQuestionList: bp.openQuestions.map((q, i) => ({ ...q, id: `OQ-${i + 1}` })),
     productGlobs,
     lookAndFeel: { ...lf, any: Object.values(lf).some((v) => (Array.isArray(v) ? v.length : !!v)) },

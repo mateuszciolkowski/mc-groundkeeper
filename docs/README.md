@@ -6,4 +6,3 @@
 - `lessons/` — fixed bugs turned into lessons
 - `areas/` — per-area notes: how it works, what is fragile
 - `audit/` — audit reports, created by `/mc-groundkeeper:audit`
-- `index.html` — the project website (GitHub Pages, served from `/docs`), English and Polish

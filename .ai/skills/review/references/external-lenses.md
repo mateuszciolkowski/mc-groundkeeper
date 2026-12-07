@@ -1,6 +1,6 @@
 # External lenses: agy, Cloudflare, gitleaks
 
-agy and Cloudflare run only when the user chose their mode; gitleaks runs in every mode when it is installed. Each one is optional: when it fails (error, auth, permission denied, empty output, contract ignored, budget hit), do not retry and do not stall. Continue with the other lenses and list it in the report header as `skipped: <name> (<reason>)`. Never add allow-rules, `--dangerously-skip-permissions` or `bypassPermissions` to make one work.
+agy and Cloudflare run only when the user chose their mode, either for this review or once for the repo at setup (`review.lenses` in `.ai/config.json`); gitleaks runs in every mode when it is installed. Each one is optional: when it fails (error, auth, permission denied, empty output, contract ignored, budget hit), do not retry and do not stall. Continue with the other lenses and list it in the report header as `skipped: <name> (<reason>)`. Never add allow-rules, `--dangerously-skip-permissions` or `bypassPermissions` to make one work.
 
 `<run>` below is the literal run directory from step 1.
 

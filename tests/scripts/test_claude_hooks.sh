@@ -78,6 +78,17 @@ for c in "git config --unset core.hooksPath" "git config --global core.hooksPath
   hook push-guard.sh "$(bash_json "$c")"
   assert_contains "$out" '"permissionDecision":"deny"' "push-guard deny (hooksPath write): $c"
 done
+# oversight.remote = auto: remote actions pass; ratchet label asks and hook bypass is denied
+printf '{\n  "version": 1,\n  "oversight": { "remote": "auto", "manualTest": false }\n}\n' > .ai/config.json
+for c in "git push origin main" "git push --force" "gh pr create --fill" "gh pr comment 1 -b x" "gh pr merge 1 --squash" "gh api -X POST repos/o/r/issues"; do
+  hook push-guard.sh "$(bash_json "$c")"
+  assert_eq "0:" "$rc:$out" "push-guard auto mode silent: $c"
+done
+hook push-guard.sh "$(bash_json "gh pr edit 1 --add-label ratchet-approved")"
+assert_contains "$out" '"permissionDecision":"ask"' "push-guard auto mode: ratchet label still asks"
+hook push-guard.sh "$(bash_json "git commit -n -m x")"
+assert_contains "$out" '"permissionDecision":"deny"' "push-guard auto mode still denies hook bypass"
+rm .ai/config.json
 hook push-guard.sh '{"garbage":'
 assert_eq "0:" "$rc:$out" "push-guard malformed payload exits 0 silently"
 

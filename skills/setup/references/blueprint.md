@@ -19,6 +19,9 @@ The schema is `<plugin-root>/generator/schema/blueprint.schema.json`, and `$GEN 
 | `ci.gitlabImage` | GitLab only. The image for the `ratchet` and `security-*` jobs; it must carry the runtimes that `make setup` needs. One stack: the recipe's CI-job image (for example `ghcr.io/astral-sh/uv:…`, `node:24-trixie`). Several stacks: propose one image that covers all of them as a plan row the user approves. Default `buildpack-deps:bookworm` has no node, uv, go or pipx. |
 | `agents.adapters[]` | `gemini`, `cursor` |
 | `agents.skills[]` | optional repo skills: `review` (multi-lens code review of local changes or a PR/MR, with the read-only `review-lens` agent in `.claude/agents/`), `address-review` (triage and fix review findings). Omit or `[]` for none |
+| `agents.reviewLenses[]` | round 5, only with review: `agy` (Gemini via the Antigravity CLI; sends code to Google), `cloudflare` (Cloudflare's security audit; separate billed session, 10 USD cap). Rendered to `review.lenses` in `.ai/config.json`; the review skill runs them without asking again. Omit or `[]` for none |
+| `oversight.remote` | round 6: `ask` (default, recommended: push, PR/MR, posting and merge wait for the user) · `auto` (no confirmations; guards and hook-bypass denies stay). Shapes `.claude/settings.json`, the push-guard hook, `AGENTS.md` and finish-task |
+| `oversight.manualTest` | round 6: default `true`: finish-task walks the manual test steps it can and reports what it saw |
 | `guards.coChange[]` | `{ glob, doc }` from round 5 |
 | `knowledge.enabled` | default `true` |
 | `openQuestions[]` | `{ question, why, howToFind, interim }`, rendered to `docs/open-questions.md` as OQ-1, OQ-2… |

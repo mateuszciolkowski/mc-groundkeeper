@@ -92,7 +92,8 @@ export function loadBlueprint(path) {
   }
   if (errors.length) throw new BlueprintError(errors);
   bp.knowledge = { enabled: true, ...bp.knowledge };
-  bp.agents = { adapters: [], skills: [], ...bp.agents };
+  bp.agents = { adapters: [], skills: [], reviewLenses: [], ...bp.agents };
+  bp.oversight = { remote: "ask", manualTest: true, ...bp.oversight };
   bp.guards = { coChange: [], ...bp.guards };
   bp.openQuestions = bp.openQuestions || [];
   bp.custom = { makeTargets: [], ciSteps: [], docs: [], skills: [], ...bp.custom };
