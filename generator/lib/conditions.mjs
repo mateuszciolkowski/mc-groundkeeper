@@ -60,9 +60,7 @@ export function buildContext(bp) {
     db: components.some((c) => c.hasDb),
     product: !!bp.product,
     remoteAsk: bp.oversight.remote === "ask",
-    remotePr: bp.oversight.remote === "pr",
     remoteAuto: bp.oversight.remote === "auto",
-    remoteGuarded: bp.oversight.remote !== "auto",
     manualTest: bp.oversight.manualTest,
   };
   for (const id of CI_ITEMS) has[id] = has[camel(id)] = ciItems.includes(id);

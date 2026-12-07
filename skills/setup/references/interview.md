@@ -75,7 +75,6 @@ No deploy or CD: say it is out of scope if asked.
 **Round 6 — Human in the loop.**
 - Remote actions (`oversight.remote`):
   - **Ask every time** (Recommended): push, opening a PR/MR, posting comments or reviews and merging wait for your "push" after you have seen the hand-off. Nothing leaves your machine without you. Cost: one reply per task.
-  - **Agent opens PRs**: the agent pushes its own branch and opens the PR/MR itself; pushing main, force-pushing, posting and merging still ask. You review in the PR/MR instead of in the chat. Cost: unreviewed branches on the remote.
   - **Autonomous**: the agent pushes, opens, posts and merges on its own; guards, the ratchet and CI still apply, hook bypasses are still denied. For sandboxes and trusted bots. Cost: no human checkpoint at all.
 - Manual test walk before hand-off (`oversight.manualTest`): on (Recommended): at the end of every task the agent writes manual test steps, runs every one it can (commands, requests, the app) and reports what it saw, so everything the PR/MR describes has been tried; you get the steps only a person can do. Off: the steps are written but not walked. Cost of on: a few minutes per task.
 - Facts no code reveals:

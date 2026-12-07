@@ -80,7 +80,7 @@
     "oversight": {
       "type": "object", "additionalProperties": false,
       "properties": {
-        "remote": { "type": "string", "enum": ["ask", "pr", "auto"] },
+        "remote": { "type": "string", "enum": ["ask", "auto"] },
         "manualTest": { "type": "boolean" }
       }
     },

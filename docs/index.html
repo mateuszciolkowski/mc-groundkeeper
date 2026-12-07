@@ -135,7 +135,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);fl
 @media(max-width:720px){.cols{grid-template-columns:1fr}}
 
 /* oversight */
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
 .mode{border:1px solid var(--rule);border-radius:12px;padding:22px;background:var(--card);display:flex;flex-direction:column;gap:10px}
 .mode.rec{border:2px solid light-dark(var(--pitch),var(--lime))}
 .mode .badge{align-self:flex-start;font:600 13px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:light-dark(var(--pitch),var(--lime));color:light-dark(var(--chalk),#10201a)}
@@ -264,7 +264,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
       <div><span class="x">&times;</span><span><span class="en">"Done" means it compiled</span><span class="pl">„Gotowe” znaczy, że się kompiluje</span></span></div>
       <div><span class="v">&#10003;</span><span><span class="en">Every task ends with manual test steps the agent walked itself</span><span class="pl">Każde zadanie kończy się krokami testu ręcznego, które agent sam przeszedł</span></span></div>
       <div><span class="x">&times;</span><span><span class="en">The agent pushes whenever it likes</span><span class="pl">Agent pushuje, kiedy chce</span></span></div>
-      <div><span class="v">&#10003;</span><span><span class="en">You choose the checkpoint: confirm every push, let it open PRs, or run autonomous</span><span class="pl">Ty wybierasz punkt kontroli: potwierdzasz każdy push, pozwalasz otwierać PR-y albo dajesz pełną autonomię</span></span></div>
+      <div><span class="v">&#10003;</span><span><span class="en">You choose: confirm every push, PR and merge, or let it run autonomous</span><span class="pl">Ty wybierasz: potwierdzasz każdy push, PR i merge albo dajesz pełną autonomię</span></span></div>
     </div>
     <p class="note"><span class="en">The longer people and agents work in the repo, the better it gets.</span><span class="pl">Im dłużej ludzie i agenci pracują w repo, tym staje się lepsze.</span></p>
   </div>
@@ -310,7 +310,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
         <article class="step" data-step="6">
           <div class="n"><span class="en">Every day</span><span class="pl">Na co dzień</span></div>
           <h3><span class="en">A human in the loop, if you want one</span><span class="pl">Człowiek w pętli, jeśli go chcesz</span></h3>
-          <p><span class="en">The agent works on its own and records each choice as an ADR. With the recommended setup, push, the PR/MR and merge wait for your "push" after you have seen the result. You can also let it open PRs itself, or run fully autonomous.</span><span class="pl">Agent pracuje samodzielnie i zapisuje każdy wybór jako ADR. W zalecanej konfiguracji push, PR/MR i merge czekają, aż po obejrzeniu wyniku napiszesz „push”. Możesz też pozwolić mu samemu otwierać PR-y albo działać w pełni autonomicznie.</span></p>
+          <p><span class="en">The agent works on its own and records each choice as an ADR. With the recommended setup, push, the PR/MR and merge wait for your "push" after you have seen the result. Or let it run fully autonomous.</span><span class="pl">Agent pracuje samodzielnie i zapisuje każdy wybór jako ADR. W zalecanej konfiguracji push, PR/MR i merge czekają, aż po obejrzeniu wyniku napiszesz „push”. Albo pozwól mu działać w pełni autonomicznie.</span></p>
         </article>
       </div>
 
@@ -430,15 +430,6 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
           <dt><span class="en">Merge, comments</span><span class="pl">Merge, komentarze</span></dt><dd><span class="en">wait for you</span><span class="pl">czekają na Ciebie</span></dd>
         </dl>
         <p><span class="en">You see the hand-off, the decisions and the test results first. Nothing leaves your machine without you.</span><span class="pl">Najpierw widzisz podsumowanie, decyzje i wyniki testów. Nic nie opuszcza Twojej maszyny bez Ciebie.</span></p>
-      </div>
-      <div class="mode">
-        <span class="badge off"><span class="en">Review in the PR</span><span class="pl">Review w PR</span></span>
-        <h3><span class="en">Agent opens PRs</span><span class="pl">Agent otwiera PR-y</span></h3>
-        <dl>
-          <dt><span class="en">Push, PR/MR</span><span class="pl">Push, PR/MR</span></dt><dd><span class="en">the agent's own branch, on its own</span><span class="pl">własna gałąź agenta, bez pytania</span></dd>
-          <dt><span class="en">Merge, comments</span><span class="pl">Merge, komentarze</span></dt><dd><span class="en">wait for you</span><span class="pl">czekają na Ciebie</span></dd>
-        </dl>
-        <p><span class="en">Pushing <code>main</code> or force-pushing still asks. For teams that review in GitHub or GitLab, not in the chat.</span><span class="pl">Push na <code>main</code> i force-push nadal pytają. Dla zespołów, które robią review w GitHubie albo GitLabie, a nie w czacie.</span></p>
       </div>
       <div class="mode">
         <span class="badge off"><span class="en">Sandboxes, bots</span><span class="pl">Sandboxy, boty</span></span>
@@ -591,11 +582,11 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;
     <div>
       <details>
         <summary><span class="en">Will the agent push or merge on its own?</span><span class="pl">Czy agent sam zrobi push albo merge?</span></summary>
-        <p><span class="en">Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. You can also let the agent open PRs itself, or run fully autonomous. See <a href="#oversight">Human in the loop</a>.</span><span class="pl">Tylko jeśli tak wybierzesz. Zalecany tryb pyta przed każdym pushem, PR/MR, komentarzem i merge. Możesz też pozwolić agentowi samemu otwierać PR-y albo działać w pełni autonomicznie. Zobacz <a href="#oversight">Człowiek w pętli</a>.</span></p>
+        <p><span class="en">Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. The other mode, autonomous, lets the agent do all of that on its own. See <a href="#oversight">Human in the loop</a>.</span><span class="pl">Tylko jeśli tak wybierzesz. Zalecany tryb pyta przed każdym pushem, PR/MR, komentarzem i merge. Drugi tryb, autonomiczny, pozwala agentowi robić to wszystko samemu. Zobacz <a href="#oversight">Człowiek w pętli</a>.</span></p>
       </details>
       <details>
         <summary><span class="en">Can I change my answers later?</span><span class="pl">Czy mogę później zmienić odpowiedzi?</span></summary>
-        <p><span class="en">Yes. Every answer lives in <code>.ai/blueprint.json</code>. Run <code>/mc-groundkeeper:evolve</code>, say what to change ("let the agent open PRs", "add the Cloudflare lens", "add GitLab"), and the layer is regenerated. Files you edited by hand are never overwritten: you get a <code>&lt;file&gt;.new</code> to merge.</span><span class="pl">Tak. Każda odpowiedź jest w <code>.ai/blueprint.json</code>. Uruchom <code>/mc-groundkeeper:evolve</code>, powiedz, co zmienić („niech agent otwiera PR-y”, „dodaj soczewkę Cloudflare”, „dodaj GitLaba”), a warstwa zostanie wygenerowana od nowa. Plików edytowanych ręcznie nic nie nadpisuje: dostajesz <code>&lt;plik&gt;.new</code> do scalenia.</span></p>
+        <p><span class="en">Yes. Every answer lives in <code>.ai/blueprint.json</code>. Run <code>/mc-groundkeeper:evolve</code>, say what to change ("switch to autonomous", "add the Cloudflare lens", "add GitLab"), and the layer is regenerated. Files you edited by hand are never overwritten: you get a <code>&lt;file&gt;.new</code> to merge.</span><span class="pl">Tak. Każda odpowiedź jest w <code>.ai/blueprint.json</code>. Uruchom <code>/mc-groundkeeper:evolve</code>, powiedz, co zmienić („przełącz na autonomiczny”, „dodaj soczewkę Cloudflare”, „dodaj GitLaba”), a warstwa zostanie wygenerowana od nowa. Plików edytowanych ręcznie nic nie nadpisuje: dostajesz <code>&lt;plik&gt;.new</code> do scalenia.</span></p>
       </details>
       <details>
         <summary><span class="en">What does the manual test walk actually do?</span><span class="pl">Co dokładnie robi test ręczny?</span></summary>

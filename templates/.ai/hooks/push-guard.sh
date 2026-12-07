@@ -2,9 +2,6 @@
 # PreToolUse(Bash): remote actions -> ask, per oversight.remote in .ai/config.json (missing = ask);
 # hook-bypass attempts -> deny in every mode; otherwise silent.
 #   ask  (default): push, PR/MR creation, posting, merge, label edits, gh|glab api writes all ask.
-#   pr:   pushing a feature branch and opening a PR/MR pass; pushing a protected branch (main, master,
-#         trunk, develop, origin's default), force/delete/mirror/tags pushes, posting, merge, label
-#         edits and api writes ask.
 #   auto: remote actions pass.
 # In every mode: the ratchet-approved label and core.hooksPath / SKIP= mentions ask.
 # Segments are separated by & ; | and newline only (line continuations are joined first).
@@ -31,7 +28,7 @@ BYPASS="may bypass the repo hooks (core.hooksPath / SKIP=): confirm with the use
 
 mode=ask
 cfg="${CLAUDE_PROJECT_DIR:-.}/.ai/config.json"
-[ -f "$cfg" ] && case "$(json_field remote <"$cfg")" in pr) mode=pr ;; auto) mode=auto ;; esac
+[ -f "$cfg" ] && [ "$(json_field remote <"$cfg")" = auto ] && mode=auto
 
 hit() { printf '%s\n' "$coarse" | has "$1"; }
 PUSH="${GIT}push($W|\$)"
@@ -42,18 +39,6 @@ api_write() {
   printf '%s\n' "$coarse" | grep -E "$API" | tr '[:upper:]' '[:lower:]' | grep -vE -- ' (-x *|--method[ =]*)get( |$)' |
     has ' (-x *|--method[ =]*)(post|put|patch|delete)( |$)| (-f|--field|--raw-field|--input)([ =]|$)| -f[^ ]'
 }
-# protected_push: a push segment names a protected branch or rewrites/deletes refs, or a bare push runs
-# on a protected branch. ponytail: name-based; "git push origin feat" run while on main also asks.
-protected_push() {
-  local def cur prot
-  def="$(git symbolic-ref --short -q refs/remotes/origin/HEAD 2>/dev/null)"
-  prot="main|master|trunk|develop${def:+|${def#origin/}}"
-  printf '%s\n' "$coarse" | grep -E "$PUSH" |
-    has "(^| )(-f|-d|--force[^ ]*|--delete|--mirror|--all|--tags|--prune)( |\$)|(^| )\+[^ ]|(^| |:|/)($prot)( |\$)" && return 0
-  cur="$(git symbolic-ref --short -q HEAD 2>/dev/null)"
-  [ -n "$cur" ] && printf '%s\n' "$cur" | grep -Eqx "$prot"
-}
-
 verdict=""
 if printf '%s\n' "$precise" | grep -E "$GITW" | tr '[:upper:]' '[:lower:]' | grep -v -- '--get' |
   has 'core\.hookspath *=|core\.hookspath +[^ ]|--unset.* core\.hookspath'; then
@@ -64,11 +49,7 @@ elif printf '%s\n' "$precise" | grep -E "$COMMIT" | has '(^| )(--no-verify|-[a-z
   verdict="deny:git commit --no-verify / -n bypasses the repo hooks"
 elif [ "$mode" = ask ] && { hit "$PUSH" || hit "$CREATE" || hit "$POST"; }; then
   verdict="ask:push / PR creation / posting needs explicit user confirmation"
-elif [ "$mode" = pr ] && hit "$PUSH" && protected_push; then
-  verdict="ask:pushing a protected branch, force-pushing or deleting refs needs explicit user confirmation"
-elif [ "$mode" = pr ] && hit "$POST"; then
-  verdict="ask:posting PR/MR comments or reviews needs explicit user confirmation"
-elif [ "$mode" != auto ] && { hit "$MERGE" || api_write; }; then
+elif [ "$mode" = ask ] && { hit "$MERGE" || api_write; }; then
   verdict="ask:merge, PR/MR label edits and API writes need explicit user confirmation"
 elif hit "ratchet-approved"; then
   verdict="ask:the ratchet-approved label lets a lint baseline grow: confirm with the user"

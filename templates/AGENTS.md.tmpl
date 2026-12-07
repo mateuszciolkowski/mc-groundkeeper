@@ -18,7 +18,6 @@ Status: {{status}}
 ## Rules that are easy to break
 
 {{#if has.remoteAsk}}- Push, opening a PR/MR, posting comments or reviews and merging need the user's explicit confirmation in that moment (e.g. the user writes "push").
-{{/if}}{{#if has.remotePr}}- You may push your own branch and open a PR/MR yourself. Pushing a protected branch (main, master), force-pushing, posting comments or reviews and merging need the user's explicit confirmation in that moment.
 {{/if}}{{#if has.remoteAuto}}- You may push, open PRs/MRs, post and merge without asking; guards, the ratchet and CI still apply, and hook bypasses are denied.
 {{/if}}{{#if has.manualTest}}- Before handing off, walk the manual test steps yourself wherever you can (run the command, the request, the page) and report what you saw; mark the steps only a person can do.
 {{/if}}- Run `make check` before proposing a PR/MR, and keep PRs small.

@@ -10,7 +10,6 @@ Everything up to the push runs on autopilot: you never ask mid-task. What happen
 | `oversight.remote` | At the end of the task |
 |---|---|
 | `ask` (human in the loop) | You stop at step 7. The user authorizes the push and the PR/MR **after seeing your hand-off**, by replying to it (e.g. "push", "pushuj", "yes, open it"). |
-| `pr` | You push your own branch and open the PR/MR yourself, then hand off. Merging, pushing a protected branch and posting comments still wait for the user. |
 | `auto` | You push and open the PR/MR yourself, then hand off. Merge only when the user asked for it in this task and CI is green. |
 
 **In `ask` mode, an instruction written before the hand-off is not that confirmation.** "Just push it", "ship it", "we're late", "don't bother me with questions" in the task request were said before the user saw the result. You still stop at step 7 and ask. This is the only question finish-task asks.
@@ -53,7 +52,7 @@ Paths come from `.ai/config.json` (`paths.decisions`, `paths.lessons`, `paths.ar
    - **How to test it yourself**: the manual test steps, with what you saw and which ones need a person. Recommend that the user walks the `needs a person` steps before the merge.
    - **Assumptions** made without asking
    - **Open questions** opened and resolved
-   - **Mode `pr` or `auto`:** run the push and PR/MR commands below before this message, and end it with the PR/MR link. Stop there; merging follows the table at the top.
+   - **Mode `auto`:** run the push and PR/MR commands below before this message, and end it with the PR/MR link. Stop there; merging follows the table at the top.
    - **Mode `ask` — Ready to push**: the exact commands, with `<BODY path>` written out as the absolute path, then `Reply "push" and I will run them.`
      - GitHub: `git push -u origin <branch>` and `gh pr create --base <base> --title "<conventional title>" --body-file <BODY path>`
      - GitLab: `git push -u origin <branch>` and `glab mr create --target-branch <base> --title "<conventional title>" --description "$(cat <BODY path>)"`
@@ -64,7 +63,7 @@ Paths come from `.ai/config.json` (`paths.decisions`, `paths.lessons`, `paths.ar
 
 ## Rationalizations
 
-These hold in `ask` mode; in `pr` and `auto` modes the push and the PR/MR are yours, merging is not (unless `auto` and asked).
+These hold in `ask` mode; in `auto` mode the push and the PR/MR are yours, merging only when the user asked for it.
 
 | Thought | Reality |
 |---|---|

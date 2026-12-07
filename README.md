@@ -31,7 +31,7 @@ AI coding agents are fast, but in an ordinary repo they guess. They don't know y
 | Yesterday's decision is forgotten | Decisions and lessons surface the moment the agent touches that code |
 | Lint debt keeps growing | A baseline that can only shrink |
 | "Done" means it compiled | Every task ends with manual test steps the agent walked itself |
-| The agent pushes whenever it likes | You choose the checkpoint: confirm every push, let it open PRs, or run fully autonomous |
+| The agent pushes whenever it likes | You choose: confirm every push, PR and merge, or let it run autonomous |
 
 The longer people and agents work in the repo, the better it gets.
 
@@ -105,7 +105,6 @@ During setup you decide how much the agent may do on its own. You can change it 
 | Mode | Push and PR/MR | Merge, posting comments | Good for |
 |---|---|---|---|
 | **Ask every time** (recommended) | waits for your "push" after you have seen the hand-off | waits for you | most teams; nothing leaves your machine without you |
-| **Agent opens PRs** | the agent pushes its own branch and opens the PR/MR; pushing `main` or force-pushing still asks | waits for you | teams that review in the PR/MR, not in the chat |
 | **Autonomous** | no confirmation | no confirmation | sandboxes, bots, throwaway repos |
 
 In every mode the guards, the lint ratchet and CI still apply, and attempts to skip the git hooks are blocked.
@@ -218,13 +217,13 @@ Codex, Cursor and Gemini read the same `AGENTS.md` and skills, so the repo works
 <details>
 <summary><b>Will the agent push or merge on its own?</b></summary>
 
-Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. You can also let the agent open PRs itself, or run fully autonomous. See [Human in the loop](#human-in-the-loop-your-way).
+Only if you choose that. The recommended mode asks before every push, PR/MR, comment and merge. The other mode, autonomous, lets the agent do all of that on its own. See [Human in the loop](#human-in-the-loop-your-way).
 </details>
 
 <details>
 <summary><b>Can I change my answers later?</b></summary>
 
-Yes. Every answer lives in `.ai/blueprint.json`. Run `/mc-groundkeeper:evolve`, say what to change ("let the agent open PRs", "add the Cloudflare lens", "add GitLab"), and the layer is regenerated. Files you edited by hand are never overwritten: you get a `<file>.new` to merge.
+Yes. Every answer lives in `.ai/blueprint.json`. Run `/mc-groundkeeper:evolve`, say what to change ("switch to autonomous", "add the Cloudflare lens", "add GitLab"), and the layer is regenerated. Files you edited by hand are never overwritten: you get a `<file>.new` to merge.
 </details>
 
 <details>

@@ -239,12 +239,8 @@ test("oversight: remote mode shapes permissions, config, AGENTS.md and CLAUDE.md
   assert.match(ask["AGENTS.md"], /Push, opening a PR\/MR, posting comments or reviews and merging need the user's explicit confirmation/);
   assert.match(ask["AGENTS.md"], /walk the manual test steps yourself/);
   assert.match(ask["CLAUDE.md"], /push and PR\/MR creation ask first/);
-  const pr = render("pr", true, ["agy", "cloudflare"]);
-  assert.ok(!asks(pr).includes("Bash(git push *)") && !asks(pr).includes("Bash(gh pr create *)"));
-  assert.ok(asks(pr).includes("Bash(gh pr merge *)"));
-  assert.deepEqual(JSON.parse(pr[".ai/config.json"]).review, { lenses: ["agy", "cloudflare"] });
-  assert.match(pr["AGENTS.md"], /You may push your own branch and open a PR\/MR yourself/);
-  assert.doesNotMatch(pr["AGENTS.md"], /Push, opening a PR\/MR/);
+  const withLenses = render("ask", true, ["agy", "cloudflare"]);
+  assert.deepEqual(JSON.parse(withLenses[".ai/config.json"]).review, { lenses: ["agy", "cloudflare"] });
   const auto = render("auto", false, []);
   assert.deepEqual(asks(auto), ["Edit(.ai/config.json)", "Write(.ai/config.json)", "Edit(.ai/blueprint.json)", "Write(.ai/blueprint.json)", "Edit(.github/workflows/**)", "Edit(.gitlab-ci.yml)", "Edit(.gitlab/ci/**)"]);
   assert.match(auto["AGENTS.md"], /without asking; guards, the ratchet and CI still apply/);
